@@ -1,0 +1,108 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "vulnerabilityAssessments_Default_storageContainerPath": {
+            "value": null
+        },
+        "Redis_lotus360_redis_prod_name": {
+            "value": null
+        },
+        "sites_modusimportmembersprod_name": {
+            "value": null
+        },
+        "servers_sqlslotus360centralusprod_name": {
+            "value": null
+        },
+        "vaults_kvlotus360centralusprod1_name": {
+            "value": null
+        },
+        "vaults_kvlotus360mcentralusprod_name": {
+            "value": null
+        },
+        "components_appi_lotuscare360_prod_name": {
+            "value": null
+        },
+        "components_modusimportmembersprod_name": {
+            "value": null
+        },
+        "containerapps_ca_lotuscare360_back_prod_name": {
+            "value": null
+        },
+        "containerapps_ca_lotuscare360_front_prod_name": {
+            "value": null
+        },
+        "containerapps_ca_lotuscare360_mobile_prod_name": {
+            "value": null
+        },
+        "virtualNetworks_vnet_lotuscare360_prod_name": {
+            "value": null
+        },
+        "managedEnvironments_caenv_lotuscare360_prod_name": {
+            "value": null
+        },
+        "namespaces_sbnslotus360centralusprod_name": {
+            "value": null
+        },
+        "storageAccounts_salotus360centralusprod_name": {
+            "value": null
+        },
+        "storageAccounts_salotus360mcentralusprod_name": {
+            "value": null
+        },
+        "serverfarms_ASP_rglotus360centralusprod_8527_name": {
+            "value": null
+        },
+        "components_appi_lotuscare360_mobile_prod_name": {
+            "value": null
+        },
+        "workspaces_log_lotuscare360_prod_name": {
+            "value": null
+        },
+        "registries_acrlotus360centralusprod_name": {
+            "value": null
+        },
+        "privateEndpoints_pl_sa_lotus360_centralus_prod_name": {
+            "value": null
+        },
+        "privateDnsZones_privatelink_vaultcore_azure_net_name": {
+            "value": null
+        },
+        "privateEndpoints_pl_sa_lotus360m_centralus_prod_name": {
+            "value": null
+        },
+        "privateEndpoints_pl_sql_lotus360_centralus_prod_name": {
+            "value": null
+        },
+        "privateDnsZones_privatelink_database_windows_net_name": {
+            "value": null
+        },
+        "privateDnsZones_privatelink_blob_core_windows_net_name": {
+            "value": null
+        },
+        "privateDnsZones_privatelink_table_core_windows_net_name": {
+            "value": null
+        },
+        "privateEndpoints_pl_kv_lotuscare360_centralus_prod_name": {
+            "value": null
+        },
+        "privateEndpoints_pl_kv_lotuscare360m_centralus_prod_name": {
+            "value": null
+        },
+        "b2cDirectories_lotuscare360_onmicrosoft_com_name": {
+            "value": null
+        },
+        "solutions_SQLAuditing_log_lotuscare360_prod__name": {
+            "value": null
+        },
+        "privateDnsZones_wittypebble_e537eff6_centralus_azurecontainerapps_io_name": {
+            "value": null
+        },
+        "workspaces_DefaultWorkspace_5e18a159_2a04_4e35_b631_d2af038301a6_CUS_externalid": {
+            "value": null
+        },
+        "virtualNetworks_vnet_agw_shared_externalid": {
+            "value": null
+        }
+    }
+}

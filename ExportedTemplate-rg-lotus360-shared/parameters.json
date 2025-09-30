@@ -1,0 +1,60 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "webhooks_webappapplotus360centralusback_serviceUri": {
+            "value": null
+        },
+        "webhooks_webappapplotus360centralusdev_serviceUri": {
+            "value": null
+        },
+        "webhooks_webappapplotus360centralusqa_serviceUri": {
+            "value": null
+        },
+        "webhooks_webappapplotus360centralusqaback_serviceUri": {
+            "value": null
+        },
+        "webhooks_webappapplotus360centralusqafront_serviceUri": {
+            "value": null
+        },
+        "webhooks_webappapplotus360centralusstage_serviceUri": {
+            "value": null
+        },
+        "webhooks_webappapplotus360centralusstageback_serviceUri": {
+            "value": null
+        },
+        "webhooks_webappapplotus360centralusstagefront_serviceUri": {
+            "value": null
+        },
+        "webhooks_webappapplotus360qa_serviceUri": {
+            "value": null
+        },
+        "virtualNetworks_vnet_agw_shared_name": {
+            "value": null
+        },
+        "publicIPAddresses_pip_agw_shared_name": {
+            "value": null
+        },
+        "applicationGateways_agw_lotuscare360_shared_name": {
+            "value": null
+        },
+        "registries_acrlotus360centralusshared_name": {
+            "value": null
+        },
+        "virtualNetworks_lotus360vnet_externalid": {
+            "value": null
+        },
+        "virtualNetworks_vnet_lotuscare360_stage_externalid": {
+            "value": null
+        },
+        "virtualNetworks_vnet_lotuscare360_qa_externalid": {
+            "value": null
+        },
+        "virtualNetworks_vnet_lotuscare360_dev_externalid": {
+            "value": null
+        },
+        "virtualNetworks_vnet_lotuscare360_prod_externalid": {
+            "value": null
+        }
+    }
+}
