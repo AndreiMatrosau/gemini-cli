@@ -1,0 +1,835 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "vaults_kvComodoCert_name": {
+      "type": "String"
+    },
+    "vaults_kvComodoCertTest_name": {
+      "type": "String"
+    },
+    "dnszones_lotuscare360_com_name": {
+      "type": "String"
+    },
+    "emailServices_eacs_lotuscare360_name": {
+      "type": "String"
+    },
+    "CommunicationServices_acs_lotuscare360_name": {
+      "type": "String"
+    },
+    "publicIPAddresses_pip_agw_shared_externalid": {
+      "type": "String"
+    }
+  },
+  "variables": {},
+  "resources": [
+    {
+      "type": "Microsoft.Communication/emailServices",
+      "apiVersion": "2023-06-01-preview",
+      "name": "[parameters('emailServices_eacs_lotuscare360_name')]",
+      "location": "global",
+      "tags": {
+        "env": "global",
+        "project": "lotuscare360"
+      },
+      "properties": {
+        "dataLocation": "United States"
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[parameters('vaults_kvComodoCert_name')]",
+      "location": "centralus",
+      "tags": {
+        "env": "global",
+        "project": "lotuscare360"
+      },
+      "properties": {
+        "sku": {
+          "family": "A",
+          "name": "Standard"
+        },
+        "tenantId": "80ec0ee1-81de-4380-9024-b437990cf28b",
+        "accessPolicies": [
+          {
+            "tenantId": "80ec0ee1-81de-4380-9024-b437990cf28b",
+            "objectId": "05145eb6-3f51-4f66-8e93-3930f041deac",
+            "permissions": {
+              "certificates": [
+                "Get",
+                "List",
+                "Update",
+                "Create",
+                "Import",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "ManageContacts",
+                "ManageIssuers",
+                "GetIssuers",
+                "ListIssuers",
+                "SetIssuers",
+                "DeleteIssuers",
+                "Purge"
+              ],
+              "keys": [
+                "Get",
+                "List",
+                "Update",
+                "Create",
+                "Import",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "GetRotationPolicy",
+                "SetRotationPolicy",
+                "Rotate",
+                "Encrypt",
+                "Decrypt",
+                "UnwrapKey",
+                "WrapKey",
+                "Verify",
+                "Sign",
+                "Purge",
+                "Release"
+              ],
+              "secrets": [
+                "Get",
+                "List",
+                "Set",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "Purge"
+              ]
+            }
+          },
+          {
+            "tenantId": "80ec0ee1-81de-4380-9024-b437990cf28b",
+            "objectId": "7d3908a6-541b-47a2-a46e-fc8211a0d77d",
+            "permissions": {
+              "certificates": [
+                "Get",
+                "List",
+                "Update"
+              ],
+              "keys": [
+                "Get",
+                "List",
+                "Update",
+                "Encrypt",
+                "Decrypt",
+                "UnwrapKey",
+                "WrapKey",
+                "Verify",
+                "Sign"
+              ],
+              "secrets": [
+                "Get",
+                "List",
+                "Set"
+              ]
+            }
+          },
+          {
+            "tenantId": "80ec0ee1-81de-4380-9024-b437990cf28b",
+            "objectId": "64a76a6f-4d7c-41d9-8674-030e7f23e6d8",
+            "permissions": {
+              "certificates": [
+                "Get",
+                "List",
+                "Update",
+                "Create",
+                "Import",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "ManageContacts",
+                "ManageIssuers",
+                "GetIssuers",
+                "ListIssuers",
+                "SetIssuers",
+                "DeleteIssuers"
+              ],
+              "keys": [
+                "Get",
+                "List",
+                "Update",
+                "Create",
+                "Import",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "GetRotationPolicy",
+                "SetRotationPolicy",
+                "Rotate"
+              ],
+              "secrets": [
+                "Get",
+                "List",
+                "Set",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore"
+              ]
+            }
+          }
+        ],
+        "enabledForDeployment": false,
+        "enabledForDiskEncryption": false,
+        "enabledForTemplateDeployment": false,
+        "enableSoftDelete": true,
+        "softDeleteRetentionInDays": 90,
+        "enableRbacAuthorization": false,
+        "enablePurgeProtection": true,
+        "vaultUri": "https://kvcomodocert.vault.azure.net/",
+        "provisioningState": "Succeeded",
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[parameters('vaults_kvComodoCertTest_name')]",
+      "location": "centralus",
+      "tags": {
+        "env": "global",
+        "project": "lotus360"
+      },
+      "properties": {
+        "sku": {
+          "family": "A",
+          "name": "Standard"
+        },
+        "tenantId": "80ec0ee1-81de-4380-9024-b437990cf28b",
+        "accessPolicies": [
+          {
+            "tenantId": "80ec0ee1-81de-4380-9024-b437990cf28b",
+            "objectId": "05145eb6-3f51-4f66-8e93-3930f041deac",
+            "permissions": {
+              "keys": [
+                "Get",
+                "List",
+                "Update",
+                "Create",
+                "Import",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "GetRotationPolicy",
+                "SetRotationPolicy",
+                "Rotate"
+              ],
+              "secrets": [
+                "Get",
+                "List",
+                "Set",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore"
+              ],
+              "certificates": [
+                "Get",
+                "List",
+                "Update",
+                "Create",
+                "Import",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "ManageContacts",
+                "ManageIssuers",
+                "GetIssuers",
+                "ListIssuers",
+                "SetIssuers",
+                "DeleteIssuers"
+              ]
+            }
+          },
+          {
+            "tenantId": "80ec0ee1-81de-4380-9024-b437990cf28b",
+            "objectId": "64a76a6f-4d7c-41d9-8674-030e7f23e6d8",
+            "permissions": {
+              "certificates": [
+                "Get",
+                "List",
+                "Update",
+                "Create",
+                "Import",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "ManageContacts",
+                "ManageIssuers",
+                "GetIssuers",
+                "ListIssuers",
+                "SetIssuers",
+                "DeleteIssuers",
+                "Purge"
+              ],
+              "keys": [
+                "Get",
+                "List",
+                "Update",
+                "Create",
+                "Import",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "GetRotationPolicy",
+                "SetRotationPolicy",
+                "Rotate",
+                "Encrypt",
+                "Decrypt",
+                "UnwrapKey",
+                "WrapKey",
+                "Verify",
+                "Sign",
+                "Purge",
+                "Release"
+              ],
+              "secrets": [
+                "Get",
+                "List",
+                "Set",
+                "Delete",
+                "Recover",
+                "Backup",
+                "Restore",
+                "Purge"
+              ]
+            }
+          }
+        ],
+        "enabledForDeployment": false,
+        "enabledForDiskEncryption": false,
+        "enabledForTemplateDeployment": false,
+        "enableSoftDelete": true,
+        "softDeleteRetentionInDays": 7,
+        "enableRbacAuthorization": false,
+        "vaultUri": "https://kvcomodocerttest.vault.azure.net/",
+        "provisioningState": "Succeeded",
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[parameters('dnszones_lotuscare360_com_name')]",
+      "location": "global",
+      "tags": {
+        "env": "global",
+        "project": "lotus360"
+      },
+      "properties": {
+        "zoneType": "Public"
+      }
+    },
+    {
+      "type": "Microsoft.Communication/CommunicationServices",
+      "apiVersion": "2025-05-01-preview",
+      "name": "[parameters('CommunicationServices_acs_lotuscare360_name')]",
+      "location": "global",
+      "dependsOn": [
+        "[resourceId('Microsoft.Communication/emailServices/domains', parameters('emailServices_eacs_lotuscare360_name'), 'lotuscare360.com')]"
+      ],
+      "tags": {
+        "env": "global (Create resource)",
+        "project": "lotuscare360 (Create resource)"
+      },
+      "properties": {
+        "dataLocation": "United States",
+        "linkedDomains": [
+          "[resourceId('Microsoft.Communication/emailServices/domains', parameters('emailServices_eacs_lotuscare360_name'), 'lotuscare360.com')]"
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Communication/emailServices/domains",
+      "apiVersion": "2023-06-01-preview",
+      "name": "[concat(parameters('emailServices_eacs_lotuscare360_name'), '/lotuscare360.com')]",
+      "location": "global",
+      "dependsOn": [
+        "[resourceId('Microsoft.Communication/emailServices', parameters('emailServices_eacs_lotuscare360_name'))]"
+      ],
+      "properties": {
+        "domainManagement": "CustomerManaged",
+        "userEngagementTracking": "Disabled"
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/keys",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[concat(parameters('vaults_kvComodoCertTest_name'), '/ComodoCert')]",
+      "location": "centralus",
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', parameters('vaults_kvComodoCertTest_name'))]"
+      ],
+      "properties": {
+        "attributes": {
+          "enabled": false,
+          "nbf": 1725525295,
+          "exp": 1757061895
+        }
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/keys",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[concat(parameters('vaults_kvComodoCert_name'), '/lotuscare360')]",
+      "location": "centralus",
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', parameters('vaults_kvComodoCert_name'))]"
+      ],
+      "properties": {
+        "attributes": {
+          "enabled": true,
+          "nbf": 1725494400,
+          "exp": 1759795199
+        }
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/keys",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[concat(parameters('vaults_kvComodoCert_name'), '/lotuscare360pfx')]",
+      "location": "centralus",
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', parameters('vaults_kvComodoCert_name'))]"
+      ],
+      "properties": {
+        "attributes": {
+          "enabled": true,
+          "nbf": 1725494400,
+          "exp": 1759795199
+        }
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[concat(parameters('vaults_kvComodoCertTest_name'), '/ComodoCert')]",
+      "location": "centralus",
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', parameters('vaults_kvComodoCertTest_name'))]"
+      ],
+      "properties": {
+        "contentType": "application/x-pkcs12",
+        "attributes": {
+          "enabled": false,
+          "nbf": 1725525295,
+          "exp": 1757061895
+        }
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[concat(parameters('vaults_kvComodoCertTest_name'), '/csr')]",
+      "location": "centralus",
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', parameters('vaults_kvComodoCertTest_name'))]"
+      ],
+      "properties": {
+        "attributes": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[concat(parameters('vaults_kvComodoCert_name'), '/lotuscare360')]",
+      "location": "centralus",
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', parameters('vaults_kvComodoCert_name'))]"
+      ],
+      "properties": {
+        "contentType": "application/x-pkcs12",
+        "attributes": {
+          "enabled": true,
+          "nbf": 1725494400,
+          "exp": 1759795199
+        }
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults/secrets",
+      "apiVersion": "2024-12-01-preview",
+      "name": "[concat(parameters('vaults_kvComodoCert_name'), '/lotuscare360pfx')]",
+      "location": "centralus",
+      "dependsOn": [
+        "[resourceId('Microsoft.KeyVault/vaults', parameters('vaults_kvComodoCert_name'))]"
+      ],
+      "properties": {
+        "contentType": "application/x-pkcs12",
+        "attributes": {
+          "enabled": true,
+          "nbf": 1725494400,
+          "exp": 1759795199
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/@')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/dev')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "metadata": {
+          "env": "dev"
+        },
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/geo')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/geo-dev')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/geo-qa')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/geo-stage')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/qa')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/stage')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/A",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/www')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "targetResource": {
+          "id": "[parameters('publicIPAddresses_pip_agw_shared_externalid')]"
+        },
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/CNAME",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/_aa70a4d507c271513a3bad6bbef6edfd')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "CNAMERecord": {
+          "cname": "0D9F0B86B85D167A65372FBB5AF181C5.B21B0A3238CD5C05A3F9A4FDF0492963.p15EEA57UI5eQjD5EOkm.sectigo.com"
+        },
+        "targetResource": {},
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/CNAME",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/selector1-azurecomm-prod-net._domainkey')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "CNAMERecord": {
+          "cname": "selector1-azurecomm-prod-net._domainkey.azurecomm.net"
+        },
+        "targetResource": {},
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/CNAME",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/selector2-azurecomm-prod-net._domainkey')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "CNAMERecord": {
+          "cname": "selector2-azurecomm-prod-net._domainkey.azurecomm.net"
+        },
+        "targetResource": {},
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/MX",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/@')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "MXRecords": [
+          {
+            "exchange": "mx.zoho.com",
+            "preference": 10
+          },
+          {
+            "exchange": "mx2.zoho.com",
+            "preference": 20
+          },
+          {
+            "exchange": "mx3.zoho.com",
+            "preference": 50
+          }
+        ],
+        "targetResource": {},
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/NS",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/@')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 172800,
+        "NSRecords": [
+          {
+            "nsdname": "ns1-03.azure-dns.com."
+          },
+          {
+            "nsdname": "ns2-03.azure-dns.net."
+          },
+          {
+            "nsdname": "ns3-03.azure-dns.org."
+          },
+          {
+            "nsdname": "ns4-03.azure-dns.info."
+          }
+        ],
+        "targetResource": {},
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/SOA",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/@')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "SOARecord": {
+          "email": "azuredns-hostmaster.microsoft.com",
+          "expireTime": 2419200,
+          "host": "ns1-03.azure-dns.com.",
+          "minimumTTL": 300,
+          "refreshTime": 3600,
+          "retryTime": 300,
+          "serialNumber": 1
+        },
+        "targetResource": {},
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "Microsoft.Network/dnszones/TXT",
+      "apiVersion": "2023-07-01-preview",
+      "name": "[concat(parameters('dnszones_lotuscare360_com_name'), '/@')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/dnszones', parameters('dnszones_lotuscare360_com_name'))]"
+      ],
+      "properties": {
+        "TTL": 3600,
+        "TXTRecords": [
+          {
+            "value": [
+              "ms-domain-verification=9c7e8062-7685-4e7c-abe7-e60f86739a95"
+            ]
+          },
+          {
+            "value": [
+              "v=spf1 include:spf.protection.outlook.com -all"
+            ]
+          },
+          {
+            "value": [
+              "google-site-verification=fPmKFoAYbAXME6UOhMQrLBaK7JwAoKDbXLhEV9LleIw"
+            ]
+          },
+          {
+            "value": [
+              "zoho-verification=zb15264894.zmverify.zoho.com"
+            ]
+          }
+        ],
+        "targetResource": {},
+        "trafficManagementProfile": {}
+      }
+    },
+    {
+      "type": "microsoft.communication/emailservices/domains/senderusernames",
+      "apiVersion": "2023-06-01-preview",
+      "name": "[concat(parameters('emailServices_eacs_lotuscare360_name'), '/lotuscare360.com/dev-noreply')]",
+      "dependsOn": [
+        "[resourceId('microsoft.communication/emailservices/domains', parameters('emailServices_eacs_lotuscare360_name'), 'lotuscare360.com')]",
+        "[resourceId('microsoft.communication/emailservices', parameters('emailServices_eacs_lotuscare360_name'))]"
+      ],
+      "properties": {
+        "username": "dev-noreply",
+        "displayName": "dev-noreply"
+      }
+    },
+    {
+      "type": "microsoft.communication/emailservices/domains/senderusernames",
+      "apiVersion": "2023-06-01-preview",
+      "name": "[concat(parameters('emailServices_eacs_lotuscare360_name'), '/lotuscare360.com/noreply')]",
+      "dependsOn": [
+        "[resourceId('microsoft.communication/emailservices/domains', parameters('emailServices_eacs_lotuscare360_name'), 'lotuscare360.com')]",
+        "[resourceId('microsoft.communication/emailservices', parameters('emailServices_eacs_lotuscare360_name'))]"
+      ],
+      "properties": {
+        "username": "noreply",
+        "displayName": "noreply"
+      }
+    },
+    {
+      "type": "microsoft.communication/emailservices/domains/senderusernames",
+      "apiVersion": "2023-06-01-preview",
+      "name": "[concat(parameters('emailServices_eacs_lotuscare360_name'), '/lotuscare360.com/qa-noreply')]",
+      "dependsOn": [
+        "[resourceId('microsoft.communication/emailservices/domains', parameters('emailServices_eacs_lotuscare360_name'), 'lotuscare360.com')]",
+        "[resourceId('microsoft.communication/emailservices', parameters('emailServices_eacs_lotuscare360_name'))]"
+      ],
+      "properties": {
+        "username": "qa-noreply",
+        "displayName": "qa-noreply"
+      }
+    },
+    {
+      "type": "microsoft.communication/emailservices/domains/senderusernames",
+      "apiVersion": "2023-06-01-preview",
+      "name": "[concat(parameters('emailServices_eacs_lotuscare360_name'), '/lotuscare360.com/stage-noreply')]",
+      "dependsOn": [
+        "[resourceId('microsoft.communication/emailservices/domains', parameters('emailServices_eacs_lotuscare360_name'), 'lotuscare360.com')]",
+        "[resourceId('microsoft.communication/emailservices', parameters('emailServices_eacs_lotuscare360_name'))]"
+      ],
+      "properties": {
+        "username": "stage-noreply",
+        "displayName": "stage-noreply"
+      }
+    }
+  ]
+}

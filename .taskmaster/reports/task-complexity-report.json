@@ -1,0 +1,141 @@
+{
+	"meta": {
+		"generatedAt": "2025-09-30T09:56:46.530Z",
+		"tasksAnalyzed": 16,
+		"totalTasks": 16,
+		"analysisCount": 16,
+		"thresholdScore": 5,
+		"projectName": "Taskmaster",
+		"usedResearch": true
+	},
+	"complexityAnalysis": [
+		{
+			"taskId": 1,
+			"taskTitle": "Verify Azure Repos Setup and Branching Strategy",
+			"complexityScore": 2,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Based on the analysis that the existing `ci.yml` already triggers on `main`, `dev`, and `feature/*` branches, expand the subtasks to focus on formalizing this implied strategy. The subtasks should cover: 1. Documenting the strategy (purpose of each branch, PR process). 2. Creating the `dev` branch if it doesn't exist. 3. Configuring branch policies for `main` (PR required, 1 reviewer, build validation). 4. Configuring identical branch policies for `dev`. 5. Reviewing and documenting repository permissions for the 'Contributors' group to ensure they cannot bypass policies.",
+			"reasoning": "Complexity is low. The codebase analysis of `ci-terraform.yml` shows an implicit branching strategy is already in use, reducing the design work. The task is primarily administrative configuration within the Azure DevOps UI (setting branch policies, permissions) rather than complex code changes. The steps are well-defined and follow standard practice."
+		},
+		{
+			"taskId": 2,
+			"taskTitle": "Refine Terraform State Backend Configuration",
+			"complexityScore": 4,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Based on the analysis of `scripts/init_backend.sh`, which uses a hardcoded state key, expand the subtasks to parameterize the backend configuration. The subtasks should cover: 1. Modifying `init_backend.sh` to accept an `ENVIRONMENT` argument and dynamically set the state `key` (e.g., `\"${ENVIRONMENT}.terraform.tfstate\"`). 2. Updating the CI/CD pipelines (`ci-terraform.yml`, `cd-dev.yml`, etc.) to pass the correct `ENVIRONMENT` variable when calling the script. 3. Adding security enhancements to the backend storage account via Terraform (e.g., enabling soft delete). 4. Documenting the new, environment-aware initialization process in the project's README.",
+			"reasoning": "Complexity is medium-low. The core of the work is modifying a single shell script (`scripts/init_backend.sh`) and updating pipeline YAML files to pass a new variable. While critical for environment separation, the changes are localized and don't require deep architectural refactoring. The logic is straightforward: parameterize the state file key based on an environment name."
+		},
+		{
+			"taskId": 3,
+			"taskTitle": "Implement Azure Key Vault for Secrets (IaC)",
+			"complexityScore": 5,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Based on the analysis that no `key_vault` module exists, this is a greenfield task. Expand the subtasks to build and integrate a new, reusable Terraform module. The subtasks should cover: 1. Creating the module file structure (`modules/key_vault/main.tf`, `variables.tf`, `outputs.tf`). 2. Defining the `azurerm_key_vault` resource with best practices (soft delete, purge protection). 3. Defining `azurerm_key_vault_access_policy` resources, using variables for object IDs. 4. Creating a new `environments/foundational` configuration to deploy shared resources like this Key Vault. 5. Integrating and deploying the module from the new foundational configuration.",
+			"reasoning": "Complexity is medium. This is greenfield development of a core infrastructure component. It requires creating a new, reusable Terraform module from scratch, defining its interface (variables and outputs), and integrating it into the environment structure. It also involves understanding Azure AD principals for access policies, which adds a layer of complexity beyond a simple resource."
+		},
+		{
+			"taskId": 4,
+			"taskTitle": "Integrate Azure Key Vault with Azure DevOps Service Connection",
+			"complexityScore": 5,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Based on the analysis of the basic `cd-dev.yml`, expand the subtasks to bridge the gap between the new Key Vault and the pipeline. The subtasks should cover: 1. Updating the `modules/key_vault` Terraform code to add an access policy for the Azure DevOps Service Principal. 2. Creating/verifying the Azure DevOps Service Connection in the UI. 3. Adding the `AzureKeyVault@1` task to `cd-dev.yml` to download secrets. 4. Adding a test script step in `cd-dev.yml` to echo a secret (e.g., `echo $(MyTestSecret)`) and verify it's retrieved and masked in the logs.",
+			"reasoning": "Complexity is medium. This task involves coordinating changes across two systems: Azure infrastructure (via Terraform) and Azure DevOps pipelines. The primary challenge is ensuring the Service Principal permissions are correctly configured in Terraform and then referenced properly in the pipeline. Debugging permission issues between these systems can be non-trivial."
+		},
+		{
+			"taskId": 5,
+			"taskTitle": "Review and Enhance Core Terraform Modules",
+			"complexityScore": 4,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Based on the analysis that `modules/resource_group/main.tf` and `modules/network/main.tf` are minimal, expand the subtasks to refactor them for best practices. The subtasks should cover: 1. Defining and implementing a standard naming convention (e.g., using locals for `rg-<project>-<env>`). 2. Implementing a common tagging strategy by accepting a `tags` map variable and merging it with default tags. 3. Adding comprehensive `variables.tf` and `outputs.tf` files to both modules for better reusability. 4. Updating the `environments/dev/main.tf` to call these refactored modules with the new variable structure.",
+			"reasoning": "Complexity is medium-low. This is a refactoring task, not new development. The existing module files provide a starting point. The work involves applying standard Terraform best practices (standardized variables, outputs, naming, tagging) to existing, simple modules. The impact is foundational but the implementation is straightforward."
+		},
+		{
+			"taskId": 6,
+			"taskTitle": "Review and Enhance Dev Environment Terraform Configuration",
+			"complexityScore": 4,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Based on the analysis of `environments/dev/main.tf`, expand the subtasks to integrate the newly enhanced components. The subtasks should cover: 1. Refactoring `environments/dev/main.tf` to call the enhanced `resource_group` and `network` modules (from Task 5), passing the required variables for naming and tags. 2. Defining `locals` in the dev configuration for common values like project name, environment, and default tags. 3. Adding a `data \"azurerm_key_vault\"` block to read from the foundational Key Vault (from Task 3). 4. Adding `data \"azurerm_key_vault_secret\"` blocks to retrieve specific secrets and reference them in other resources.",
+			"reasoning": "Complexity is medium-low. This is primarily an integration task. It involves wiring together the outputs of other tasks (enhanced modules from Task 5, Key Vault from Task 3) within the existing `environments/dev` configuration. The patterns for calling modules and using data sources are standard Terraform practice."
+		},
+		{
+			"taskId": 7,
+			"taskTitle": "Enhance CI Pipeline for Robustness",
+			"complexityScore": 6,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Based on the analysis of `ci-terraform.yml`, expand the subtasks to add more robust validation and prepare for multi-environment CD. The subtasks should cover: 1. Adding a script-based step to install and run `tflint` recursively. 2. Implementing a matrix strategy or loop in YAML to run `terraform plan` for each environment (dev, qa, stage, prod), ensuring each uses the correct backend key. 3. Modifying the plan step to save the plan file with an environment-specific name (e.g., `dev.tfplan`). 4. Using the `PublishPipelineArtifact@1` task to publish each environment's plan file as a separate, named artifact (e.g., `dev_plan`, `qa_plan`).",
+			"reasoning": "Complexity is medium. While adding a single linting step is simple, the core challenge is refactoring the pipeline to generate plans for multiple environments in a single run. This requires more advanced YAML features like a matrix strategy and dynamic artifact naming, which increases the implementation and testing complexity compared to a single-environment pipeline."
+		},
+		{
+			"taskId": 8,
+			"taskTitle": "Refine QA, Stage, Prod Environment Terraform Configurations",
+			"complexityScore": 3,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Based on the analysis that the `qa`, `stage`, and `prod` environment directories are empty, expand the subtasks to build them out using the `dev` environment as a template. The subtasks should cover: 1. Creating the file structure (`main.tf`, `variables.tf`) for the QA environment by copying from `dev`. 2. Parameterizing the QA configuration with distinct variables (e.g., different CIDR ranges, resource names). 3. Repeating the copy and parameterization process for the Stage environment. 4. Repeating the copy and parameterization process for the Prod environment, ensuring stricter or larger resource sizes are defined in its variables.",
+			"reasoning": "Complexity is low. The intellectual heavy lifting and design patterns are established in the `dev` environment configuration (Task 6). This task is primarily a copy-and-paste exercise, followed by careful modification of variables for each environment. It is repetitive but not technically complex."
+		},
+		{
+			"taskId": 9,
+			"taskTitle": "Implement Comprehensive CD Pipeline for Dev Environment Deployment",
+			"complexityScore": 6,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Based on the analysis of the placeholder `cd-dev.yml`, expand the subtasks to create a fully functional deployment pipeline. The subtasks should cover: 1. Configuring the pipeline to be triggered by the CI pipeline and download the `dev_plan` artifact. 2. Adding steps for `terraform init`, ensuring it uses the dev-specific backend key. 3. Integrating the `AzureKeyVault@1` task to fetch secrets needed for deployment. 4. Adding the `terraform apply` step, configured to use the downloaded plan file. 5. Defining pipeline variables for key configuration items like service connection name and working directory to improve maintainability.",
+			"reasoning": "Complexity is medium. This is the first end-to-end continuous deployment pipeline. It involves several distinct, dependent steps: artifact consumption, environment-specific initialization, secret management, and the final deployment command. Correctly configuring the service connections, artifact paths, and working directories requires precision and can be error-prone."
+		},
+		{
+			"taskId": 10,
+			"taskTitle": "Implement Comprehensive CD Pipeline for QA Environment Deployment",
+			"complexityScore": 3,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Based on the successful implementation of `cd-dev.yml`, expand the subtasks to create the QA pipeline. The subtasks should cover: 1. Duplicating `cd-dev.yml` to create `cd-qa.yml`. 2. Modifying the pipeline variables to target the QA environment (e.g., service connection, working directory `environments/qa`, backend key `qa.terraform.tfstate`). 3. Updating the artifact download step to retrieve the `qa_plan` artifact from CI. 4. Adjusting the Key Vault task to point to the QA Key Vault if it's separate, or use QA-specific secret names.",
+			"reasoning": "Complexity is low. The complex logic and structure have already been built and tested in the `cd-dev.yml` pipeline. This task is a straightforward duplication and parameter update. The primary effort is ensuring all environment-specific variables are correctly changed from 'dev' to 'qa'."
+		},
+		{
+			"taskId": 11,
+			"taskTitle": "Implement Comprehensive CD Pipeline for Stage Environment with Approval Gate",
+			"complexityScore": 4,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Building on the previous CD pipelines, expand the subtasks for the Stage environment, focusing on the approval gate. The subtasks should cover: 1. Duplicating `cd-qa.yml` to create `cd-stage.yml` and updating all environment-specific variables. 2. Creating a new 'Stage' Environment in the Azure DevOps UI. 3. Configuring a manual approval check on the 'Stage' Environment, requiring at least one approver. 4. Modifying the deployment job in `cd-stage.yml` to use the `environment: 'Stage'` property, linking the pipeline to the approval gate.",
+			"reasoning": "Complexity is medium-low. While mostly a copy-paste task like the QA pipeline, it introduces a new Azure DevOps concept: Environments for approvals. This requires configuration in both the YAML file (a single line) and the Azure DevOps UI. The complexity is slightly higher due to the need to configure and test this new approval-gate mechanism."
+		},
+		{
+			"taskId": 12,
+			"taskTitle": "Implement Comprehensive CD Pipeline for Prod Environment with Approval Gate",
+			"complexityScore": 4,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Expand the subtasks for the Production pipeline, mirroring the Stage setup but with stricter controls. The subtasks should cover: 1. Duplicating `cd-stage.yml` to create `cd-prod.yml` and updating all environment-specific variables. 2. Creating a 'Prod' Environment in the Azure DevOps UI. 3. Configuring a stricter manual approval check on the 'Prod' Environment (e.g., requiring multiple specific approvers). 4. Modifying the deployment job in `cd-prod.yml` to use the `environment: 'Prod'` property.",
+			"reasoning": "Complexity is medium-low, identical to the Stage pipeline. The technical implementation is the same: duplicate, re-parameterize, and link to an ADO Environment. The increased 'criticality' of production doesn't change the technical complexity of the task itself, which remains a configuration exercise based on an established pattern."
+		},
+		{
+			"taskId": 13,
+			"taskTitle": "Document Terraform Modules and Environment Configurations",
+			"complexityScore": 3,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "Based on the codebase analysis, no module or environment READMEs exist. Expand the subtasks to create this documentation from scratch. The subtasks should cover: 1. Creating a `README.md` for each module in the `modules/` directory, detailing its purpose, input variables, and outputs. 2. Creating a `README.md` for each environment in the `environments/` directory, explaining its purpose and key variable differences. 3. Creating a central Terraform documentation file (e.g., `docs/terraform.md`) that shows how to use the modules together. 4. Adding instructions on how to run `terraform init` and `plan` locally for a given environment.",
+			"reasoning": "Complexity is low. This is a non-technical writing task. While it requires a thorough understanding of the codebase to be accurate, it involves no code changes, logic, or debugging. The effort is in clear communication and organization, not technical problem-solving."
+		},
+		{
+			"taskId": 14,
+			"taskTitle": "Document Azure DevOps CI/CD Pipelines",
+			"complexityScore": 3,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Based on the analysis of the pipeline files, no central documentation exists. Expand the subtasks to create a comprehensive guide. The subtasks should cover: 1. Creating a `README.md` in the `.azuredevops/pipelines` directory. 2. Documenting the `ci-terraform.yml` pipeline's purpose, triggers, and stages (lint, plan, publish). 3. Documenting the `cd-<env>.yml` pipeline pattern, explaining artifact download and the apply stage. 4. Explaining the variable management strategy (e.g., use of Variable Groups). 5. Detailing the approval process for Stage and Prod environments and how it's configured.",
+			"reasoning": "Complexity is low. Similar to other documentation tasks, this requires understanding the system and writing clearly. It does not involve writing or debugging code. The complexity is in accurately describing the flow of data (artifacts) and control (triggers, approvals) through the system."
+		},
+		{
+			"taskId": 15,
+			"taskTitle": "Create Project README and Usage Guide",
+			"complexityScore": 3,
+			"recommendedSubtasks": 5,
+			"expansionPrompt": "Based on the analysis of the placeholder root `README.md`, expand the subtasks to make it a comprehensive entry point for the project. The subtasks should cover: 1. Writing a project overview, goals, and technology stack section. 2. Adding a 'Getting Started' section with instructions for local setup (Azure CLI, Terraform). 3. Documenting the Git branching strategy (main, dev, feature) and PR process. 4. Adding a 'Project Structure' section that briefly explains the purpose of the `modules`, `environments`, and `.azuredevops` directories. 5. Adding a 'Contributing' section with basic guidelines.",
+			"reasoning": "Complexity is low. This is a high-level documentation task that aggregates information from other parts of the project. It involves writing and organizing content rather than technical implementation. The provided file structure gives a clear outline for what needs to be described."
+		},
+		{
+			"taskId": 16,
+			"taskTitle": "Conduct Knowledge Transfer Session",
+			"complexityScore": 2,
+			"recommendedSubtasks": 4,
+			"expansionPrompt": "This is a non-technical task. Expand the subtasks to ensure a structured and effective session. The subtasks should cover: 1. Preparing presentation slides covering architecture, Terraform structure, and the CI/CD workflow. 2. Creating a script for a live demo showing a local `terraform plan` and a PR triggering the full CI/CD flow. 3. Scheduling and conducting the session with the team. 4. Recording the session and publishing the recording and slides for future reference.",
+			"reasoning": "Complexity is low. This is a process-oriented task focused on communication and preparation. It has no technical implementation risk. The effort is in organizing existing information into a digestible format and presenting it to the team."
+		}
+	]
+}

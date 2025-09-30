@@ -1,0 +1,1091 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Verify GitHub Setup and Branching Strategy",
+        "description": "Confirm the GitHub repository is correctly initialized and configured for the project. Establish and document a branching strategy (e.g., GitFlow or GitHub Flow) to support multi-environment deployments and feature development.",
+        "details": "Review existing repository settings in GitHub. Define main branches (e.g., `main`, `dev`, `release`). Configure branch protection rules for `main` and `dev` branches (e.g., require PRs, minimum reviewers, required status checks). Ensure proper permissions are set for team members and collaborators.",
+        "testStrategy": "Verify branch protection rules are active and enforce the defined workflow by attempting to push directly to protected branches and creating a test PR.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Review Existing GitHub Repository Settings and Default Branch",
+            "description": "Access the GitHub portal for the project. Review the current repository settings, including the default branch (e.g., `main`), existing branches, and any pre-configured protection rules or permissions. Identify if a `dev` branch already exists or needs to be created.",
+            "dependencies": [],
+            "details": "Log into GitHub, navigate to Settings -> Branches for the repository. Check the 'Default branch' setting. List all existing branches. Note any existing branch protection rules or collaborator permissions. Observe that CI workflow files (e.g., `.github/workflows/ci.yml`) may already reference `main`, `dev`, and `feature/*` branches.\n<info added on 2025-09-30T10:10:21.071Z>\nBased on the finding that only the `main` branch exists, the immediate next step is to create the `dev` branch from `main`. This is critical as CI workflows (e.g., `.github/workflows/ci.yml`) are often configured to trigger on pushes to a `dev` branch.\n\n```bash\n# Create and push the dev branch from main\ngit checkout -b dev\ngit push -u origin dev\n```\n\nFollowing this, create a `BRANCHING.md` file in the project root to document the strategy. The document should define the purpose of the following branches:\n- `main`: Production-ready code.\n- `dev`: Primary integration branch for all new features.\n- `feature/*`: For new development work. Branched from `dev` and merged back into `dev` via Pull Requests.\n</info added on 2025-09-30T10:10:21.071Z>",
+            "status": "done",
+            "testStrategy": "N/A (Discovery phase)"
+          },
+          {
+            "id": 2,
+            "title": "Define and Document the Project's Branching Strategy",
+            "description": "Based on project requirements and multi-environment deployment needs, formally define the branching strategy (e.g., a simplified GitFlow or GitHub Flow). This includes defining the purpose of `main`, `dev`, `feature`, `release`, and `hotfix` branches, and their interaction.",
+            "dependencies": [
+              "1.1"
+            ],
+            "details": "Create a draft document outlining the chosen branching strategy. Specify how new features are developed, how releases are managed, and how hotfixes are applied. This document will serve as input for updating the `README.md` (Task 15) and should align with the implicit strategy already present in GitHub Actions workflow triggers.",
+            "status": "done",
+            "testStrategy": "Review the drafted branching strategy document for clarity, completeness, and alignment with project goals and existing workflow configurations."
+          },
+          {
+            "id": 3,
+            "title": "Configure Main and Development Branches in GitHub",
+            "description": "Ensure the `main` branch is correctly set as the default branch. Create the `dev` branch from `main` if it does not already exist, establishing it as the primary branch for ongoing development.",
+            "dependencies": [
+              "1.1",
+              "1.2"
+            ],
+            "details": "In GitHub, verify `main` is the default branch. If `dev` is not present, create it from `main`. Ensure both `main` and `dev` are protected from direct pushes by configuring basic branch protection rules.",
+            "status": "in-progress",
+            "testStrategy": "Verify in GitHub that `main` is the default branch and `dev` exists. Attempt to push directly to `main` and `dev` (if not yet protected by rules) to confirm initial protection settings."
+          },
+          {
+            "id": 4,
+            "title": "Implement Branch Protection Rules for `main` and `dev` Branches",
+            "description": "Configure robust branch protection rules for the `main` and `dev` branches in GitHub to enforce the defined branching strategy and ensure code quality.",
+            "dependencies": [
+              "1.2",
+              "1.3"
+            ],
+            "details": "For both `main` and `dev` branches, configure branch protection rules in GitHub: require pull request before merging, require a minimum number of reviewers (e.g., 1 or 2), require status checks to pass before merging (linking to the existing CI workflow), and require conversation resolution before merging. Optionally, enforce a merge strategy (e.g., Squash and merge).",
+            "status": "pending",
+            "testStrategy": "Attempt to push directly to `main` and `dev` to confirm it's blocked. Create a test PR to `dev` and verify all configured rules are enforced (e.g., cannot merge without reviewers, successful status checks, and resolved comments)."
+          },
+          {
+            "id": 5,
+            "title": "Verify Team Permissions and Repository Security",
+            "description": "Review and adjust team permissions for the repository in GitHub to ensure that team members have appropriate access levels (e.g., contributors can create branches and PRs, but not bypass protection rules or delete protected branches).",
+            "dependencies": [
+              "1.1"
+            ],
+            "details": "Navigate to Settings -> Collaborators and teams. Review permissions for any defined teams and individual collaborators. Ensure 'Bypass branch protections' is restricted to administrators only. Confirm that 'Allow force pushes' is disabled for protected branches and that repository deletion is highly restricted.",
+            "status": "pending",
+            "testStrategy": "As a non-admin user, attempt to perform restricted actions (e.g., delete `main` branch, bypass a PR rule, force push to a protected branch) and confirm they are blocked by the configured permissions."
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Refine Terraform State Backend Configuration",
+        "description": "Enhance the existing Azure Storage Account backend configuration for Terraform state to ensure robustness, security, and proper state locking across environments.",
+        "details": "Review the existing `terraform { backend \"azurerm\" { ... } }` configuration in `main.tf` and `scripts/init_backend.sh`. Ensure state locking is correctly configured and functioning. Implement separate state files for each environment (Dev, QA, Stage, Prod) using workspaces or separate backend configurations. Verify the storage account and container have appropriate access policies (e.g., private endpoint, firewall rules if applicable). Consider enabling soft delete for the storage account container.",
+        "testStrategy": "Run `terraform init` for different environments to confirm state file separation. Simulate concurrent `terraform apply` operations to verify state locking. Check Azure Storage Account for created state files and their structure.",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Implement Dynamic Terraform State Key for Environment Separation",
+            "description": "Modify the `terraform { backend \"azurerm\" { ... } }` configuration in `main.tf` and the `scripts/init_backend.sh` script to dynamically generate the `key` for the state file based on the target environment (e.g., `dev.terraform.tfstate`, `qa.terraform.tfstate`). This will ensure separate state files for Dev, QA, Stage, and Prod environments.",
+            "dependencies": [],
+            "details": "In `scripts/init_backend.sh`, modify the `KEY` variable to incorporate an `ENVIRONMENT` variable (e.g., `KEY=\"${ENVIRONMENT}.terraform.tfstate\"`). Ensure the `terraform { backend \"azurerm\" { ... } }` block in `main.tf` is either generic enough to accept dynamic values via `-backend-config` or updated to use a variable for the `key` if not fully overridden. Add a check for the `ENVIRONMENT` variable in `init_backend.sh` to ensure it's always set.",
+            "status": "pending",
+            "testStrategy": "Run `terraform init` with different `ENVIRONMENT` variables (e.g., `ENVIRONMENT=dev ./scripts/init_backend.sh`, `ENVIRONMENT=qa ./scripts/init_backend.sh`). Verify that `terraform.tfstate` files are created with environment-specific names (e.g., `dev.terraform.tfstate`, `qa.terraform.tfstate`) in the Azure Storage Container."
+          },
+          {
+            "id": 2,
+            "title": "Enhance Azure Storage Account Security and Data Protection for Backend",
+            "description": "Update the `azurerm_storage_account` and `azurerm_storage_container` resources responsible for the Terraform state backend to improve security and data protection.",
+            "dependencies": [
+              "2.1"
+            ],
+            "details": "In `main.tf` (or where the backend storage account is defined), configure network rules for the `azurerm_storage_account` to restrict access (e.g., allow specific VNet subnets or IP ranges, or integrate with a private endpoint if applicable). Enable soft delete for the blob service within the `azurerm_storage_account` to protect against accidental state file deletion. Review and confirm `container_access_type` for `azurerm_storage_container` is set to `private`.",
+            "status": "pending",
+            "testStrategy": "Deploy the updated configuration to the Dev environment. Verify in the Azure Portal that the storage account has the configured network rules and soft delete enabled for its blob service. Attempt to delete a state file and confirm it moves to soft delete."
+          },
+          {
+            "id": 3,
+            "title": "Update Environment-Specific Terraform Initialization Workflows",
+            "description": "Adapt the process for initializing Terraform for each environment (Dev, QA, Stage, Prod) to correctly pass the environment-specific `KEY` to the `init_backend.sh` script.",
+            "dependencies": [
+              "2.1"
+            ],
+            "details": "For each environment (`environments/dev`, `environments/qa`, `environments/stage`, `environments/prod`), define how the `ENVIRONMENT` variable will be set when `scripts/init_backend.sh` is called. This might involve creating small wrapper scripts (e.g., `environments/dev/init.sh`) or updating existing GitHub Actions workflow definitions (if they exist and are accessible). Ensure that `terraform init` is executed from the correct environment directory (e.g., `cd environments/dev && ENVIRONMENT=dev ../../scripts/init_backend.sh`).",
+            "status": "pending",
+            "testStrategy": "Manually run the initialization process for Dev, and at least one other environment (e.g., QA) to confirm that `terraform init` completes successfully and creates distinct state files in the Azure Storage Account."
+          },
+          {
+            "id": 4,
+            "title": "Verify Terraform State Locking Functionality",
+            "description": "Confirm that state locking is correctly configured and functioning for the Azure Storage Account backend.",
+            "dependencies": [
+              "2.1",
+              "2.3"
+            ],
+            "details": "Simulate concurrent `terraform apply` operations on the same environment (e.g., Dev) from different terminals or processes. Observe the output for locking messages and ensure that only one operation can acquire the lock at a time. Verify that the lock is released correctly after an operation completes or fails.",
+            "status": "pending",
+            "testStrategy": "Perform concurrent `terraform apply` operations on the Dev environment. One operation should succeed, and the other should report a state lock error. After the first operation completes, the second should then be able to proceed."
+          },
+          {
+            "id": 5,
+            "title": "Document Refined Backend Configuration and Usage",
+            "description": "Update the project documentation to reflect the refined Terraform state backend configuration, including details on dynamic state keys, security enhancements, and the process for initializing Terraform for each environment.",
+            "dependencies": [
+              "2.1",
+              "2.2",
+              "2.3",
+              "2.4"
+            ],
+            "details": "Create or update a `README.md` in the root or a dedicated `docs/terraform` directory explaining the backend setup. Detail how the `ENVIRONMENT` variable is used to generate unique state file keys. Explain the security measures implemented (e.g., soft delete, network rules). Provide clear instructions on how to run `terraform init` for each environment, referencing the updated `init_backend.sh` script and any environment-specific wrappers.",
+            "status": "pending",
+            "testStrategy": "Review the documentation for clarity, accuracy, and completeness. Ensure a new team member could follow the instructions to set up and initialize Terraform for any environment without additional guidance."
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Implement Azure Key Vault for Secrets (IaC)",
+        "description": "Create a dedicated Azure Key Vault resource using Terraform to securely store sensitive values and secrets required by the infrastructure and CI/CD workflows.",
+        "details": "Create a new Terraform module (e.g., `modules/key_vault`) to define the `azurerm_key_vault` resource. Configure Key Vault properties: SKU, tenant ID, soft delete, purge protection. Define access policies for the Key Vault, granting necessary permissions to the Service Principal used by GitHub Actions and to administrators. Integrate this module into the foundational Terraform configuration (e.g., `environments/foundational/main.tf` or similar). Ensure the Key Vault adheres to Azure naming conventions.",
+        "testStrategy": "Deploy the Key Vault using Terraform. Verify the Key Vault exists in Azure Portal with correct properties and access policies. Attempt to add/retrieve a test secret manually to confirm access.",
+        "priority": "high",
+        "dependencies": [
+          2
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create `key_vault` Terraform Module Structure",
+            "description": "Establish the directory and basic file structure for the new `key_vault` Terraform module within the `modules/` directory.",
+            "dependencies": [],
+            "details": "Create the directory `modules/key_vault`. Inside this directory, create `main.tf`, `variables.tf`, and `outputs.tf`. Add initial boilerplate for `terraform` block and provider configuration if necessary, and define placeholder variables and outputs to prepare for resource definition.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 2,
+            "title": "Implement `azurerm_key_vault` Resource in Module",
+            "description": "Define the `azurerm_key_vault` resource within `modules/key_vault/main.tf`, configuring its core properties as per requirements.",
+            "dependencies": [
+              "3.1"
+            ],
+            "details": "In `modules/key_vault/main.tf`, add the `azurerm_key_vault` resource. Configure its `name` (using a variable for naming convention, e.g., `kv-<project>-foundational`), `location` (passed from foundational configuration), `resource_group_name` (passed from foundational configuration), `tenant_id` (passed from foundational configuration), `sku_name` (e.g., `standard`), `soft_delete_enabled = true`, and `purge_protection_enabled = true`. Ensure the Key Vault name adheres to Azure naming conventions.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 3,
+            "title": "Define Key Vault Access Policies in Module",
+            "description": "Implement access policies for the Key Vault, granting necessary permissions to the GitHub Actions Service Principal and administrators.",
+            "dependencies": [
+              "3.2"
+            ],
+            "details": "Within `modules/key_vault/main.tf`, add `azurerm_key_vault_access_policy` blocks. Define variables in `modules/key_vault/variables.tf` to accept a list of GitHub Actions Service Principal Object IDs and a list of administrator Object IDs. Grant appropriate permissions (e.g., `secrets_get`, `secrets_list` for SPNs; `secrets_all`, `keys_all`, `certificates_all` for administrators) to these object IDs.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 4,
+            "title": "Integrate Key Vault Module into Foundational Configuration",
+            "description": "Call the newly created `key_vault` module from the `environments/foundational/main.tf` file.",
+            "dependencies": [
+              "3.3"
+            ],
+            "details": "In `environments/foundational/main.tf`, add a `module \"key_vault\"` block. Set `source = \"../../modules/key_vault\"`. Pass required variables such as `name`, `location`, `resource_group_name` (from the existing foundational resource group), `tenant_id` (from `foundational/variables.tf`), `service_principal_object_ids`, and `admin_object_ids` to the module.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 5,
+            "title": "Update Foundational Variables and Outputs for Key Vault",
+            "description": "Add new variables to `environments/foundational/variables.tf` to support the Key Vault module and expose Key Vault details as outputs from the foundational configuration.",
+            "dependencies": [
+              "3.4"
+            ],
+            "details": "In `environments/foundational/variables.tf`, add variables for `key_vault_name` (string), `github_actions_sp_object_ids` (list of strings), and `azure_admin_object_ids` (list of strings). In `modules/key_vault/outputs.tf`, define outputs for `key_vault_id` and `key_vault_uri`. Then, in `environments/foundational/outputs.tf`, expose these outputs from the `key_vault` module (e.g., `output \"foundational_key_vault_id\" { value = module.key_vault.id }` and `output \"foundational_key_vault_uri\" { value = module.key_vault.vault_uri }`).",
+            "status": "pending",
+            "testStrategy": ""
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Integrate Azure Key Vault with GitHub Actions",
+        "description": "Configure GitHub Actions to securely access the newly created Azure Key Vault, allowing workflows to retrieve secrets at runtime using OpenID Connect (OIDC).",
+        "details": "Create an OIDC connection between GitHub and Azure. This involves creating an Azure AD application and service principal, configuring it with federated credentials for the GitHub repository, and storing the necessary IDs as GitHub secrets. Ensure the Service Principal has 'Get' and 'List' permissions on secrets in the Key Vault. Document the process for adding new secrets to the Key Vault and making them available in workflows.",
+        "testStrategy": "Create a simple test workflow that attempts to retrieve a dummy secret from the Key Vault using the configured OIDC connection. Verify the workflow successfully retrieves the secret without exposing it in logs.",
+        "priority": "high",
+        "dependencies": [
+          3
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Identify/Create GitHub Actions Service Principal and Grant Key Vault Permissions via IaC",
+            "description": "Identify the existing Service Principal for GitHub Actions, or create a new one via Terraform. Update the `modules/key_vault` Terraform configuration to grant 'Get' and 'List' permissions on secrets to this Service Principal's object ID. This ensures the Service Principal has the necessary access to the Key Vault.",
+            "dependencies": [],
+            "details": "Examine `environments/foundational/main.tf` to determine if a Service Principal is already defined or if a new `azurerm_service_principal` resource is needed. Modify `modules/key_vault/main.tf` to include an `azurerm_key_vault_access_policy` or `azurerm_role_assignment` resource, granting 'Get' and 'List' permissions for secrets to the identified Service Principal's object ID. Apply the Terraform changes.",
+            "status": "pending",
+            "testStrategy": "Verify in Azure Portal that the Service Principal has the correct access policies on the Key Vault."
+          },
+          {
+            "id": 2,
+            "title": "Configure GitHub OIDC Connection with Azure",
+            "description": "In Azure AD, configure the Service Principal with federated credentials that trust the GitHub repository. In GitHub, create repository secrets for `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID` to enable passwordless authentication from workflows.",
+            "dependencies": [
+              "4.1"
+            ],
+            "details": "Navigate to the Azure AD application corresponding to the Service Principal. Under 'Certificates & secrets', add a 'Federated credential' for GitHub Actions, specifying the GitHub organization, repository, and branch/environment. In the GitHub repository settings, go to 'Secrets and variables' -> 'Actions' and create secrets for `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID` with the values from the Azure AD application.",
+            "status": "pending",
+            "testStrategy": "A test workflow (from subtask 4.3) will verify the connection is successful."
+          },
+          {
+            "id": 3,
+            "title": "Implement a Test Workflow to Retrieve a Dummy Secret",
+            "description": "Create a new, simple GitHub Actions workflow (e.g., `test-keyvault.yml` in `.github/workflows/`) to retrieve a dummy secret (e.g., `MyTestSecret`) from the Key Vault using the OIDC connection. Display the secret value in a secure way (e.g., using `steps.<id>.outputs.<secret_name>`, which GitHub Actions masks by default).",
+            "dependencies": [
+              "4.2"
+            ],
+            "details": "Create a `test-keyvault.yml` file in `.github/workflows/`. Define a simple workflow with a single job. Add steps to log in to Azure using `azure/login@v1` with OIDC. Then, add the `azure/get-keyvault-secrets@v1` action, specifying the `keyvault` name and `secrets` to retrieve. Add a subsequent `run` step to `echo` the retrieved secret output to demonstrate retrieval.",
+            "status": "pending",
+            "testStrategy": "Manually add a dummy secret named `MyTestSecret` with a test value to the Azure Key Vault. Commit the workflow file and trigger a run."
+          },
+          {
+            "id": 4,
+            "title": "Verify Secure Secret Retrieval in GitHub Actions Workflow",
+            "description": "Run the test workflow created in subtask 4.3. Monitor the workflow logs to confirm that the `azure/get-keyvault-secrets` action successfully retrieves the dummy secret. Verify that the secret value is masked in the logs and not exposed. Confirm that the workflow completes without permission errors related to Key Vault access.",
+            "dependencies": [
+              "4.3"
+            ],
+            "details": "After triggering the workflow from subtask 4.3, navigate to the workflow run in GitHub's 'Actions' tab. Inspect the logs for the `azure/get-keyvault-secrets` step to ensure it completes successfully. Check the output of the `run` step that attempts to display the secret; confirm the value is replaced with `***` or similar masking characters, indicating secure retrieval.",
+            "status": "pending",
+            "testStrategy": "Confirm successful workflow run and masked secret output in logs. If errors occur, troubleshoot Service Principal permissions or OIDC federated credential configuration."
+          },
+          {
+            "id": 5,
+            "title": "Document Key Vault Integration and Secret Management for Workflows",
+            "description": "Update the `.github/workflows/README.md` (as per Task 14) and potentially the root `README.md` (as per Task 15) to document the process. Include instructions on: How the GitHub OIDC connection is configured for Key Vault access. How to add new secrets to the Azure Key Vault. How to reference and retrieve these secrets within GitHub Actions workflows using the `azure/get-keyvault-secrets` action. Best practices for secret naming and rotation.",
+            "dependencies": [
+              "4.4"
+            ],
+            "details": "Open `.github/workflows/README.md` and add a new section titled 'Azure Key Vault Integration'. Detail the steps for configuring OIDC, storing credentials as GitHub secrets, and using the `azure/login` and `azure/get-keyvault-secrets` actions in YAML workflows. Provide examples. Briefly mention the process in the root `README.md` under a 'Secrets Management' section, linking to the detailed workflow documentation.",
+            "status": "pending",
+            "testStrategy": "Review the updated documentation for clarity, accuracy, and completeness. Ensure it aligns with the implemented solution and provides actionable guidance for future secret management."
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Review and Enhance Core Terraform Modules",
+        "description": "Review the existing `resource_group` and `network` Terraform modules to ensure they adhere to best practices, Azure naming conventions, and include common tags.",
+        "details": "Examine `modules/resource_group` and `modules/network` for adherence to Azure resource naming conventions (e.g., `rg-<project>-<env>-<region>`). Implement a consistent tagging strategy across all resources created by these modules (e.g., `environment`, `project`, `owner`). Add input variables for configurable parameters and output variables for important resource attributes. Ensure modules are idempotent and handle updates gracefully.",
+        "testStrategy": "Apply the updated modules in the Dev environment. Verify resource names and tags in the Azure Portal. Run `terraform plan` after changes to ensure no unexpected modifications.",
+        "priority": "medium",
+        "dependencies": [
+          3
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Define and Document Naming Convention Logic and Common Tags",
+            "description": "Establish the precise logic for constructing Azure resource names based on `project`, `environment`, and `region` variables, specifically for resource groups (`rg-<project>-<env>-<region>`) and network resources (e.g., `vnet-<project>-<env>-<region>`, `snet-<project>-<env>-<region>-<purpose>`). Define the structure for common tags (`environment`, `project`, `owner`, `managedBy`). This step is about designing the convention before implementation.",
+            "dependencies": [],
+            "details": "Create a temporary design document or a comment block in a central `variables.tf` (if it existed) outlining the naming function/logic and the required input variables (`project`, `environment`, `location`, `owner`). This will serve as a blueprint for subsequent implementation tasks.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 2,
+            "title": "Enhance `resource_group` Module for Naming, Tags, Variables, and Outputs",
+            "description": "Modify `modules/resource_group/main.tf` to implement the defined naming convention for the `azurerm_resource_group` resource. Introduce input variables for `project`, `environment`, `location`, and a `tags` map. Apply the common tags to the resource group. Add output variables for the resource group's `id` and `name`.",
+            "dependencies": [
+              "5.1"
+            ],
+            "details": "Update `resource \"azurerm_resource_group\" \"main\"` name attribute to use a `format` or `local` variable based on `var.project`, `var.environment`, `var.location`. Add `variable \"project\"`, `variable \"environment\"`, `variable \"location\"`, `variable \"tags\"` to `modules/resource_group/variables.tf`. Apply `tags = var.tags` to the resource group, ensuring `environment`, `project`, `owner` are included. Add `output \"resource_group_id\"` and `output \"resource_group_name\"` to `modules/resource_group/outputs.tf`.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 3,
+            "title": "Enhance `network` Module for Naming, Tags, Variables, and Outputs",
+            "description": "Modify `modules/network/main.tf` to implement the defined naming convention for `azurerm_virtual_network` and `azurerm_subnet` resources. Introduce input variables for `project`, `environment`, `location`, `resource_group_name`, `vnet_address_space`, `subnet_address_prefixes`, and a `tags` map. Apply common tags to network resources. Add output variables for the VNet's `id`, `name`, and subnet `id`s and `name`s.",
+            "dependencies": [
+              "5.1"
+            ],
+            "details": "Update `resource \"azurerm_virtual_network\" \"main\"` and `resource \"azurerm_subnet\" \"main\"` name attributes to use `format` or `local` variables based on `var.project`, `var.environment`, `var.location`, and specific resource types. Add `variable \"project\"`, `variable \"environment\"`, `variable \"location\"`, `variable \"resource_group_name\"`, `variable \"vnet_address_space\"`, `variable \"subnet_address_prefixes\"`, `variable \"tags\"` to `modules/network/variables.tf`. Apply `tags = var.tags` to the VNet and Subnet resources. Add `output \"virtual_network_id\"`, `output \"virtual_network_name\"`, `output \"subnet_ids\"`, `output \"subnet_names\"` to `modules/network/outputs.tf`.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 4,
+            "title": "Refactor Module Structure and Ensure Idempotency",
+            "description": "Organize the `resource_group` and `network` modules into standard Terraform module structure (e.g., `main.tf`, `variables.tf`, `outputs.tf`). Review resource definitions to ensure they are idempotent and handle updates gracefully without requiring manual intervention or causing destructive changes on subsequent `terraform apply` operations. This includes ensuring `location` is consistently passed and used.",
+            "dependencies": [
+              "5.2",
+              "5.3"
+            ],
+            "details": "For both `modules/resource_group` and `modules/network`: Create/ensure `variables.tf` contains all input variable definitions with descriptions. Create/ensure `outputs.tf` contains all output variable definitions with descriptions. Ensure `main.tf` contains only resource definitions and local variables. Verify that resource attributes like `name`, `location`, `resource_group_name` are derived from input variables or other module outputs, not hardcoded. Confirm no `lifecycle` blocks are needed for basic idempotency, or add them if specific edge cases require it (e.g., `ignore_changes`).",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 5,
+            "title": "Validate Module Changes with `terraform plan` in Dev Environment",
+            "description": "Perform a `terraform plan` operation in the `environments/dev` directory, calling the updated `resource_group` and `network` modules with appropriate test values. Verify that the plan shows the expected resource creations/updates, adheres to the new naming conventions, and includes the specified tags, without any unexpected destructive changes.",
+            "dependencies": [
+              "5.2",
+              "5.3",
+              "5.4"
+            ],
+            "details": "Temporarily modify `environments/dev/main.tf` to call the enhanced `resource_group` and `network` modules, passing in example `project`, `environment`, `location`, and `tags` variables. Run `terraform init` and `terraform plan` from `environments/dev`. Review the plan output to confirm: Resource names match `rg-<project>-<env>-<region>`, `vnet-<project>-<env>-<region>`, etc. Tags (`environment`, `project`, `owner`) are present on all resources. No unexpected resource replacements or destructions are planned.",
+            "status": "pending",
+            "testStrategy": "Run `terraform plan` for the Dev environment. Verify resource names and tags in the plan output."
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Review and Enhance Dev Environment Terraform Configuration",
+        "description": "Update the `environments/dev` Terraform configuration to utilize the refined core modules and integrate the Key Vault for any environment-specific secrets.",
+        "details": "Modify `environments/dev/main.tf` to call the enhanced `resource_group` and `network` modules, passing required variables. Ensure all resource names within the Dev environment adhere to the established naming conventions. Integrate data sources to retrieve secrets from the Key Vault if any Dev-specific secrets are needed (e.g., database connection strings). Verify `environments/dev/variables.tf` is clean and only contains necessary environment-specific inputs.",
+        "testStrategy": "Run `terraform plan` for the Dev environment to ensure correct module integration and variable passing. Deploy the Dev environment via the GitHub Actions workflow (after Task 9 is complete) and verify resources in Azure.",
+        "priority": "medium",
+        "dependencies": [
+          5
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Update `environments/dev/main.tf` to utilize the enhanced `resource_group` module",
+            "description": "Modify `environments/dev/main.tf` to replace any existing resource group definitions or old module calls with a call to the `modules/resource_group` module. Pass `name`, `location`, and `tags` variables, ensuring the resource group name adheres to the `rg-<project>-<env>-<region>` convention (e.g., `rg-lotus360care-dev-eastus`).",
+            "dependencies": [],
+            "details": "Locate `environments/dev/main.tf`. Identify or create a `module` block for the `resource_group` module. Configure its `source` to `../../modules/resource_group`. Define input variables like `name`, `location`, and `tags` using `var` or `locals` (to be defined in subtask 6.3) to match the expected inputs of the enhanced module. Ensure the naming convention is applied.",
+            "status": "pending",
+            "testStrategy": "Run `terraform plan` for the Dev environment to ensure the `resource_group` module is called correctly and the resource group name is as expected."
+          },
+          {
+            "id": 2,
+            "title": "Update `environments/dev/main.tf` to utilize the enhanced `network` module",
+            "description": "Modify `environments/dev/main.tf` to replace any existing virtual network definitions or old module calls with a call to the `modules/network` module. Pass `name`, `address_space`, `location`, `resource_group_name`, and `tags` variables. Ensure the virtual network name adheres to the `vnet-<project>-<env>-<region>` convention (e.g., `vnet-lotus360care-dev-eastus`) and references the resource group created in subtask 6.1.",
+            "dependencies": [
+              "6.1"
+            ],
+            "details": "Locate `environments/dev/main.tf`. Identify or create a `module` block for the `network` module. Configure its `source` to `../../modules/network`. Define input variables like `name`, `address_space`, `location`, `resource_group_name`, and `tags`. Ensure `resource_group_name` references the output of the `resource_group` module (e.g., `module.resource_group.name`). Apply the specified naming convention.",
+            "status": "pending",
+            "testStrategy": "Run `terraform plan` for the Dev environment to ensure the `network` module is called correctly, references the resource group, and the virtual network name is as expected."
+          },
+          {
+            "id": 3,
+            "title": "Refine `environments/dev/variables.tf` and define local naming conventions and tags",
+            "description": "Review `environments/dev/variables.tf` to remove any hardcoded secrets or unnecessary inputs that can be derived or sourced from Key Vault. Introduce `locals` blocks in `environments/dev/main.tf` (or a new `environments/dev/locals.tf`) to define common naming prefixes (e.g., `project_name`, `environment`, `location`) and a consistent `tags` map, which will be passed to the modules.",
+            "dependencies": [],
+            "details": "Examine `environments/dev/variables.tf` and remove any variables that are no longer needed or should be sourced from Key Vault. Create a `locals` block in `environments/dev/main.tf` (or `environments/dev/locals.tf`) to define `project_name`, `environment` (e.g., 'dev'), `location`, and a `default_tags` map including `environment`, `project`, and `owner` tags. Update module calls in `main.tf` to use these `locals` for consistency.",
+            "status": "pending",
+            "testStrategy": "Run `terraform validate` to ensure `variables.tf` and `locals` definitions are syntactically correct. Verify that module calls now reference the `locals`."
+          },
+          {
+            "id": 4,
+            "title": "Integrate Azure Key Vault data source and retrieve Dev-specific secrets",
+            "description": "Add a `data \"azurerm_key_vault\"` block to `environments/dev/main.tf` to reference the Key Vault deployed in the foundational environment (from Task 3). Then, add `data \"azurerm_key_vault_secret\"` blocks for any Dev-specific secrets (e.g., `database_connection_string`) that are needed by other resources in the Dev environment. Ensure these secrets are referenced correctly where needed.",
+            "dependencies": [],
+            "details": "In `environments/dev/main.tf`, add a `data \"azurerm_key_vault\"` block to retrieve the Key Vault's properties, using its name and resource group name (which should be known from the foundational environment). Subsequently, add `data \"azurerm_key_vault_secret\"` blocks for each required secret, referencing the Key Vault's `id` or `vault_uri`. Update any resources that require these secrets to use the `data.azurerm_key_vault_secret.<name>.value`.",
+            "status": "pending",
+            "testStrategy": "Run `terraform plan` for the Dev environment. Verify that the Key Vault data source is successfully retrieved and that any secrets are referenced without errors (their values will be masked in the plan output)."
+          },
+          {
+            "id": 5,
+            "title": "Perform a comprehensive review and `terraform plan` verification for the Dev environment",
+            "description": "Conduct a final review of `environments/dev/main.tf`, `variables.tf`, and any new `locals.tf` to ensure all changes are correctly implemented, naming conventions are consistently applied, and module inputs/outputs are correctly wired. Run `terraform init` and `terraform plan` for the Dev environment to verify correct module integration, variable passing, and Key Vault secret retrieval without errors.",
+            "dependencies": [
+              "6.1",
+              "6.2",
+              "6.3",
+              "6.4"
+            ],
+            "details": "Thoroughly review all modified Terraform files in `environments/dev`. Check for adherence to naming conventions, correct variable passing to modules, proper referencing of Key Vault secrets, and overall configuration consistency. Execute `terraform init` to ensure all modules and providers are downloaded. Then, run `terraform plan` to generate an execution plan and identify any syntax errors, misconfigurations, or unexpected resource changes.",
+            "status": "pending",
+            "testStrategy": "Successfully execute `terraform init` and `terraform plan` for the `environments/dev` directory without any errors or warnings. Review the plan output to confirm that the intended resources are being created/updated with the correct names, tags, and configurations."
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Enhance CI Workflow for Robustness",
+        "description": "Improve the existing CI GitHub Actions workflow (e.g., `ci.yml`) by adding `tflint` for more comprehensive static analysis and ensuring `tfplan` artifacts are consistently published for all environments.",
+        "details": "Add a `tflint` step to the `ci.yml` workflow to enforce coding standards and detect potential issues. Review and update the Checkov step to ensure it uses the latest rules and any custom policies from `.checkov.yml`. Modify the `terraform plan` step to generate plans for all target environments (Dev, QA, Stage, Prod) using a matrix strategy. Ensure the `tfplan` artifact is published correctly and can be consumed by subsequent CD workflows.",
+        "testStrategy": "Trigger the CI workflow with sample code changes. Verify `tflint` and Checkov run successfully and report any issues. Confirm the `tfplan` artifact is published and visible in the workflow run summary.",
+        "priority": "high",
+        "dependencies": [
+          6
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Add TFLint Static Analysis to CI Workflow",
+            "description": "Introduce a new step in `.github/workflows/ci.yml` to install `tflint` and execute it against all Terraform configuration files. Configure `tflint` to use a `.tflint.hcl` configuration file for custom rules and ignore patterns, if necessary. This step should fail the workflow if `tflint` reports errors.",
+            "dependencies": [],
+            "details": "Locate the appropriate job in `.github/workflows/ci.yml` (e.g., before `terraform init` or `validate`). Add a step to install `tflint` (e.g., using a script or a community action like `terraform-linters/setup-tflint`). Add a `run` step to execute `tflint --recursive .`. Consider creating a `.tflint.hcl` in the project root for configuration.",
+            "status": "pending",
+            "testStrategy": "Trigger the CI workflow with a known `tflint` violation. Verify the workflow fails and `tflint` output is visible in the logs. Trigger with clean code to ensure it passes."
+          },
+          {
+            "id": 2,
+            "title": "Review and Update Checkov Configuration in CI",
+            "description": "Examine the existing Checkov step in `.github/workflows/ci.yml`. Ensure it's configured to use the latest available version or rules via an action like `bridgecrew/checkov-action`. Verify that any custom policies defined in `.checkov.yml` are correctly referenced and applied during the scan. Update the step to fail the workflow on policy violations.",
+            "dependencies": [],
+            "details": "Read `.github/workflows/ci.yml` to find the Checkov step. Check for versioning or update mechanisms. Read `.checkov.yml` (if it exists) to understand custom policies. Ensure the Checkov action in `ci.yml` includes `config_file: .checkov.yml` if custom policies are used.",
+            "status": "pending",
+            "testStrategy": "Trigger the CI workflow. Verify Checkov runs successfully. If custom policies exist, introduce a violation to confirm the workflow fails as expected."
+          },
+          {
+            "id": 3,
+            "title": "Implement Multi-Environment Terraform Plan Generation",
+            "description": "Modify the `terraform plan` step(s) in `.github/workflows/ci.yml` to generate a separate plan for each target environment (Dev, QA, Stage, Prod). This involves using a `matrix` strategy to iterate through environments, performing `terraform init` with environment-specific backend configurations, and then `terraform plan` using appropriate variable files (e.g., `environments/dev/dev.tfvars`).",
+            "dependencies": [],
+            "details": "Create a `strategy: matrix: environment: [dev, qa, stage, prod]` block in the plan job in `.github/workflows/ci.yml`. For each environment in the matrix, ensure `terraform init -backend-config=...` points to the correct state backend and `terraform plan -var-file=environments/${{ matrix.environment }}/${{ matrix.environment }}.tfvars -out=${{ matrix.environment }}.tfplan` is used.",
+            "status": "pending",
+            "testStrategy": "Trigger the CI workflow. Verify that `terraform init` and `terraform plan` commands are executed for each environment (Dev, QA, Stage, Prod) and that distinct plan files are generated in the workflow workspace."
+          },
+          {
+            "id": 4,
+            "title": "Publish Environment-Specific Terraform Plan Artifacts",
+            "description": "After generating the `tfplan` files for each environment, add steps to `.github/workflows/ci.yml` to publish each plan file as a distinct artifact. Each artifact should be named clearly (e.g., `dev_tfplan`, `qa_tfplan`) to be easily consumable by subsequent CD workflows.",
+            "dependencies": [
+              "7.3"
+            ],
+            "details": "Use the `actions/upload-artifact@v3` action for each environment. The `name` should be unique per environment (e.g., `${{ matrix.environment }}_tfplan`) and the `path` should point to the generated plan file (e.g., `${{ matrix.environment }}.tfplan`).",
+            "status": "pending",
+            "testStrategy": "Trigger the CI workflow. After the run completes, navigate to the workflow run summary in GitHub. Verify that four distinct artifacts (e.g., `dev_tfplan`, `qa_tfplan`, `stage_tfplan`, `prod_tfplan`) are published and available for download."
+          },
+          {
+            "id": 5,
+            "title": "Configure CI Triggers and Verify Workflow Robustness",
+            "description": "Configure the `ci.yml` workflow to trigger automatically on pushes to the `main` branch and on pull requests targeting `main`. Perform an end-to-end verification by triggering the workflow with a sample code change, ensuring all new steps (TFLint, updated Checkov, multi-environment plan generation, and artifact publishing) execute successfully without errors.",
+            "dependencies": [
+              "7.1",
+              "7.2",
+              "7.3",
+              "7.4"
+            ],
+            "details": "Add `on: push: branches: [main]` and `pull_request: branches: [main]` to the `.github/workflows/ci.yml`. Create a small, non-breaking change in a Terraform file (e.g., adding a comment) and push it to a feature branch, then create a PR to `main`. Observe the workflow run.",
+            "status": "pending",
+            "testStrategy": "Create a PR to `main` with a minor change. Verify the CI workflow triggers automatically. Confirm all steps (TFLint, Checkov, multi-environment plan, artifact publishing) pass successfully. Check the workflow logs for any warnings or errors."
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Refine QA, Stage, Prod Environment Terraform Configurations",
+        "description": "Complete and refine the Terraform configurations for QA, Stage, and Prod environments, ensuring they are distinct, parameterized, and utilize the enhanced core modules.",
+        "details": "Create/update `environments/qa/main.tf`, `environments/stage/main.tf`, and `environments/prod/main.tf` to call the refined core modules. Define environment-specific variables in `environments/<env>/variables.tf` (e.g., instance sizes, replica counts, specific network CIDRs). Ensure all resource names adhere to the established Azure naming conventions for each respective environment. Integrate data sources to retrieve environment-specific secrets from the Key Vault.",
+        "testStrategy": "Run `terraform plan` locally for each environment (`qa`, `stage`, `prod`) to verify configurations. Ensure no hardcoded values are present and all environment-specific values are parameterized.",
+        "priority": "medium",
+        "dependencies": [
+          6
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create QA Environment Configuration Files and Initial Module Calls",
+            "description": "Create the foundational Terraform configuration files for the QA environment: `environments/qa/main.tf`, `environments/qa/variables.tf`, and `environments/qa/outputs.tf`. In `environments/qa/main.tf`, add initial module calls for the `resource_group` and `network` core modules, referencing their paths. Define basic environment-specific variables in `environments/qa/variables.tf` such as `environment`, `location`, `project_name`, and initial network CIDR blocks, using the `environments/dev/variables.tf` as a template.",
+            "dependencies": [],
+            "details": "Based on the existing `environments/dev` structure, create `environments/qa/main.tf`, `environments/qa/variables.tf`, and `environments/qa/outputs.tf`. The `main.tf` should include `module \"resource_group\"` and `module \"network\"` blocks with `source = \"../../modules/<module_name>\"`. The `variables.tf` should define `environment`, `location`, `project_name` and placeholder network CIDRs. The `outputs.tf` can initially be empty or define basic outputs like resource group name.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 2,
+            "title": "Refine QA Environment Variables, Module Parameters, and Naming Conventions",
+            "description": "Populate `environments/qa/variables.tf` with specific, distinct values for the QA environment (e.g., `instance_size_qa`, `replica_count_qa`, `network_cidr_qa`). Update `environments/qa/main.tf` to pass these QA-specific variables to the `resource_group` and `network` modules. Ensure that all resource names generated by these modules adhere strictly to the established Azure naming conventions for the QA environment (e.g., `rg-lotus360care-qa-eastus`).",
+            "dependencies": [
+              "8.1"
+            ],
+            "details": "Review `environments/qa/variables.tf` and add all necessary variables for QA-specific resource configurations. Modify `environments/qa/main.tf` to use these variables when calling the `resource_group` and `network` modules. For naming, ensure module inputs like `name` or `prefix` are constructed using `var.project_name`, `var.environment`, and `var.location` to match conventions.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 3,
+            "title": "Create Stage Environment Configuration and Parameterization",
+            "description": "Duplicate the refined QA environment structure for the Stage environment. Create `environments/stage/main.tf`, `environments/stage/variables.tf`, and `environments/stage/outputs.tf`. Define Stage-specific variables in `environments/stage/variables.tf` (e.g., `instance_size_stage`, `replica_count_stage`, `network_cidr_stage`) and update `environments/stage/main.tf` to call the core modules with these distinct parameters, ensuring all resource names adhere to Stage naming conventions (e.g., `rg-lotus360care-stage-eastus`).",
+            "dependencies": [
+              "8.2"
+            ],
+            "details": "Copy `environments/qa/*` to `environments/stage/`. Update `environments/stage/variables.tf` with values appropriate for the Stage environment. Modify `environments/stage/main.tf` to ensure all module inputs correctly reference the Stage-specific variables and that resource naming follows the `stage` convention.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 4,
+            "title": "Create Prod Environment Configuration and Parameterization",
+            "description": "Duplicate the refined QA/Stage environment structure for the Production environment. Create `environments/prod/main.tf`, `environments/prod/variables.tf`, and `environments/prod/outputs.tf`. Define Production-specific variables in `environments/prod/variables.tf` (e.g., `instance_size_prod`, `replica_count_prod`, `network_cidr_prod`) and update `environments/prod/main.tf` to call the core modules with these distinct parameters, ensuring all resource names adhere to Production naming conventions (e.g., `rg-lotus360care-prod-eastus`).",
+            "dependencies": [
+              "8.3"
+            ],
+            "details": "Copy `environments/qa/*` (or `environments/stage/*`) to `environments/prod/`. Update `environments/prod/variables.tf` with values appropriate for the Production environment. Modify `environments/prod/main.tf` to ensure all module inputs correctly reference the Prod-specific variables and that resource naming follows the `prod` convention.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 5,
+            "title": "Integrate Key Vault Data Sources and Final Parameterization Across Environments",
+            "description": "In `environments/qa/main.tf`, `environments/stage/main.tf`, and `environments/prod/main.tf`, integrate data sources to retrieve environment-specific secrets from the Azure Key Vault. This involves adding `data \"azurerm_key_vault\"` to reference the Key Vault created in Task 3, and `data \"azurerm_key_vault_secret\"` blocks to retrieve specific secrets. Parameterize the Key Vault name/ID (e.g., via a variable or an output from a foundational module). Review all `main.tf` and `variables.tf` files across QA, Stage, and Prod to ensure all environment-specific values are parameterized and no hardcoded values remain.",
+            "dependencies": [
+              "8.2",
+              "8.3",
+              "8.4"
+            ],
+            "details": "Add `data \"azurerm_key_vault\"` to retrieve the Key Vault details. The Key Vault name should be passed as a variable or retrieved from a foundational module's output. Then, add `data \"azurerm_key_vault_secret\"` blocks for each required secret, referencing the Key Vault's `id` or `name`. Ensure that the secret names are also parameterized if they vary by environment. Conduct a final review of all `main.tf` and `variables.tf` files in `environments/qa`, `environments/stage`, and `environments/prod` to confirm full parameterization and adherence to best practices.",
+            "status": "pending",
+            "testStrategy": ""
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Implement Comprehensive CD Workflow for Dev Environment Deployment",
+        "description": "Create a GitHub Actions workflow (e.g., `cd-dev.yml`) to fully automate the deployment of the Dev environment, consuming the `tfplan` artifact from CI and integrating Key Vault for secrets.",
+        "details": "Create `.github/workflows/cd-dev.yml` to retrieve the `dev_tfplan` artifact generated by the CI workflow. Ensure the workflow uses the correct Azure credentials via OIDC and GitHub secrets for deployment to Dev. Integrate the `azure/get-keyvault-secrets` action to retrieve any necessary secrets. Add a `terraform apply -auto-approve` step, using the retrieved plan artifact. Ensure proper logging and error handling.",
+        "testStrategy": "Trigger a full CI/CD run for the Dev environment. Verify the Dev environment is deployed or updated successfully in Azure. Check workflow logs for successful secret retrieval and application.",
+        "priority": "high",
+        "dependencies": [
+          7,
+          8
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Configure `cd-dev.yml` to Download `tfplan` Artifact",
+            "description": "Modify the `.github/workflows/cd-dev.yml` workflow to include a step that downloads the `dev_tfplan` artifact generated by the CI workflow.",
+            "dependencies": [],
+            "details": "Add a step using `actions/download-artifact@v3` to `.github/workflows/cd-dev.yml`. Configure it to download the artifact named `dev_tfplan` from the CI workflow run that triggered the CD. Ensure the artifact is downloaded to a specific, known path (e.g., `$(pwd)/dev.tfplan`) that can be referenced by subsequent Terraform commands.",
+            "status": "pending",
+            "testStrategy": "Trigger a CI/CD run and verify in the workflow logs that the 'Download artifact' step successfully retrieves the `dev_tfplan` file."
+          },
+          {
+            "id": 2,
+            "title": "Set up Azure Authentication and Terraform Initialization for Dev",
+            "description": "Configure the `cd-dev.yml` workflow to use OIDC for Azure authentication and add the `terraform init` step.",
+            "dependencies": [
+              "9.1"
+            ],
+            "details": "In `.github/workflows/cd-dev.yml`, add a step using `azure/login@v1` with OIDC credentials configured via GitHub secrets. Add a `hashicorp/setup-terraform` step to ensure Terraform is available. Then, add a `run` step for `terraform init`. This `init` command must be executed from the `environments/dev` directory and use the correct backend configuration, specifically `key=dev.terraform.tfstate`, mirroring the CI workflow's configuration.",
+            "status": "pending",
+            "testStrategy": "Trigger a CI/CD run and verify that the 'Terraform Init' step executes successfully, authenticates with Azure, and initializes the backend state for the Dev environment."
+          },
+          {
+            "id": 3,
+            "title": "Integrate Azure Key Vault for Secret Retrieval",
+            "description": "Add a step to `cd-dev.yml` to securely retrieve necessary secrets for the Dev environment deployment from Azure Key Vault.",
+            "dependencies": [
+              "9.2"
+            ],
+            "details": "Add a step using `azure/get-keyvault-secrets@v1` to `.github/workflows/cd-dev.yml` before the `terraform apply` step. Configure this action to connect to the Dev environment's Azure Key Vault (created in Task 3) and retrieve any secrets required for the `terraform apply` operation. Ensure the retrieved secrets are mapped to step outputs for use in subsequent steps. The Service Principal used for OIDC must have 'Get' permissions on the Key Vault secrets.",
+            "status": "pending",
+            "testStrategy": "Trigger a CI/CD run and verify in the workflow logs that the 'Get Key Vault secrets' step successfully retrieves the specified secrets and makes them available as outputs (without logging their values directly)."
+          },
+          {
+            "id": 4,
+            "title": "Implement `terraform apply` Step with Plan Artifact",
+            "description": "Add the `terraform apply` command to `cd-dev.yml`, utilizing the downloaded `tfplan` artifact and retrieved secrets.",
+            "dependencies": [
+              "9.1",
+              "9.2",
+              "9.3"
+            ],
+            "details": "Add a `run` step to `.github/workflows/cd-dev.yml` to execute `terraform apply -auto-approve`. This command must explicitly reference the `tfplan` artifact downloaded in Subtask 9.1 (e.g., `terraform apply -auto-approve ../dev.tfplan`). Ensure the `working-directory` for this step is set to `environments/dev`. If any secrets retrieved from Key Vault (Subtask 9.3) are required as Terraform variables, pass them using environment variables prefixed with `TF_VAR_`.",
+            "status": "pending",
+            "testStrategy": "Trigger a CI/CD run and verify that the 'Terraform Apply' step executes successfully, applying the planned changes to the Dev environment in Azure. Check Azure resources to confirm deployment."
+          },
+          {
+            "id": 5,
+            "title": "Enhance Logging, Error Handling, and Workflow Variables",
+            "description": "Improve the `cd-dev.yml` workflow with better logging, robust error handling, and parameterized variables.",
+            "dependencies": [
+              "9.1",
+              "9.2",
+              "9.3",
+              "9.4"
+            ],
+            "details": "Review all steps in `.github/workflows/cd-dev.yml` to ensure clear and descriptive `name` attributes. Implement error handling by ensuring critical deployment steps have `continue-on-error: false`. Consider adding `if: failure()` steps for notifications or specific cleanup actions. Define workflow environment variables (`env:`) to parameterize environment-specific values, making the workflow more flexible and maintainable.",
+            "status": "pending",
+            "testStrategy": "Trigger a CI/CD run. Observe the workflow logs for clarity and detail. Introduce a controlled error (e.g., invalid Terraform syntax) and verify that the workflow fails gracefully and reports the error clearly."
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Implement Comprehensive CD Workflow for QA Environment Deployment",
+        "description": "Create a robust CD workflow for the QA environment (`cd-qa.yml`), building upon the Dev workflow, consuming CI artifacts, integrating Key Vault, and ensuring proper environment isolation.",
+        "details": "Duplicate and adapt `cd-dev.yml` to create `cd-qa.yml`. Configure the workflow to target the QA environment's Terraform state and variables. Ensure the workflow uses the correct Azure credentials for QA. Integrate Azure Key Vault for QA-specific secrets. Add a `terraform apply -auto-approve` step, using the retrieved plan artifact and QA-specific variables. Consider adding a post-deployment smoke test job (optional but recommended).",
+        "testStrategy": "Trigger a full CI/CD run targeting the QA environment. Verify the QA environment is deployed or updated successfully in Azure. Confirm environment isolation (e.g., no impact on Dev).",
+        "priority": "medium",
+        "dependencies": [
+          9
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create cd-qa.yml and Configure Branch Trigger",
+            "description": "Duplicate the existing `.github/workflows/cd-dev.yml` file to create `.github/workflows/cd-qa.yml`. Modify the `on` section within the new `cd-qa.yml` to trigger on pushes to the `qa` branch (or a designated QA deployment branch), ensuring the workflow is activated for QA-specific commits.",
+            "dependencies": [],
+            "details": "Copy `.github/workflows/cd-dev.yml` to `.github/workflows/cd-qa.yml`. In `cd-qa.yml`, change the `on.push.branches` value from `dev` to `qa`.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 2,
+            "title": "Configure QA-Specific Workflow Variables and Paths",
+            "description": "Update the `env` section in `cd-qa.yml` to reflect the QA environment. This includes changing `ENVIRONMENT` to `qa`, updating `TF_STATE_KEY` to `qa.terraform.tfstate`, and adjusting `TF_WORKING_DIR` to point to the `environments/qa` directory. Also, update any secrets used to reference QA-specific secrets (e.g., `AZURE_CLIENT_ID_QA`).",
+            "dependencies": [
+              "10.1"
+            ],
+            "details": "In `cd-qa.yml`, modify environment variables: `ENVIRONMENT: qa`, `TF_WORKING_DIR: environments/qa`, `TF_STATE_KEY: qa.terraform.tfstate`. Change any referenced secrets from `${{ secrets.AZURE_CLIENT_ID }}` to `${{ secrets.AZURE_CLIENT_ID_QA }}` if using environment-specific credentials.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 3,
+            "title": "Set Up QA Azure Authentication and Terraform Backend",
+            "description": "Ensure all Azure-related steps (`azure/login`, `azure/get-keyvault-secrets`) in `cd-qa.yml` use the correct Azure credentials for the QA environment (via GitHub secrets). Update the `terraform init` step to target the QA environment's remote backend state, ensuring it uses the QA-specific state key.",
+            "dependencies": [
+              "10.2"
+            ],
+            "details": "In `cd-qa.yml`, ensure the `azure/login` step uses QA-specific secrets if applicable. Update the `terraform init` step's backend-config `key` to `${{ env.TF_STATE_KEY }}` (which will resolve to `qa.terraform.tfstate` based on the previous subtask). Verify other backend config values are appropriate for QA.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 4,
+            "title": "Integrate Azure Key Vault for QA-Specific Secrets",
+            "description": "Adapt the `azure/get-keyvault-secrets` step within `cd-qa.yml` to securely retrieve secrets from the designated Azure Key Vault for the QA environment. This involves updating the `keyvault` input to point to the QA Key Vault.",
+            "dependencies": [
+              "10.3"
+            ],
+            "details": "In `cd-qa.yml`, modify the `azure/get-keyvault-secrets` step's `keyvault` input to `${{ env.QA_KEY_VAULT_NAME }}` (assuming a variable for the QA Key Vault name is defined in the workflow's `env` block). Confirm the step uses the QA Azure credentials established in the login step.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 5,
+            "title": "Implement Terraform Apply with QA Variables and Optional Post-Deployment Smoke Tests",
+            "description": "Modify the `terraform apply` step in `cd-qa.yml` to consume the `qa_tfplan` artifact and apply it using QA-specific Terraform variable files (e.g., `qa.tfvars`). Additionally, add an optional new job for post-deployment smoke tests to verify the health and functionality of the deployed QA environment.",
+            "dependencies": [
+              "10.4"
+            ],
+            "details": "In `cd-qa.yml`, update the `terraform apply` run step to use the downloaded `qa_tfplan` artifact. Add a new job named `smoke-test-qa` that `needs: deploy-qa`. This job can include steps for running basic checks against the deployed QA environment (e.g., `curl` to an endpoint, Azure CLI commands to check resource status).",
+            "status": "pending",
+            "testStrategy": ""
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "Implement Comprehensive CD Workflow for Stage Environment with Approval Gate",
+        "description": "Develop the CD workflow for the Stage environment (`cd-stage.yml`), including all features of the QA workflow, and crucially, implement a manual approval gate before deployment using GitHub Environments.",
+        "details": "Duplicate and adapt `cd-qa.yml` to create `cd-stage.yml`. Configure the workflow to target the Stage environment's Terraform state and variables. Ensure the workflow uses the correct Azure credentials for Stage. Integrate Azure Key Vault for Stage-specific secrets. Implement a manual approval gate: Configure a GitHub Environment for 'Stage' and add a required reviewer check to it. Link the deployment job to this environment. Add a `terraform apply -auto-approve` step, using the retrieved plan artifact and Stage-specific variables.",
+        "testStrategy": "Trigger a full CI/CD run targeting the Stage environment. Verify the workflow pauses at the approval gate. Approve the deployment and confirm successful deployment to Azure.",
+        "priority": "high",
+        "dependencies": [
+          10
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create `cd-stage.yml` and Initial Environment Setup",
+            "description": "Duplicate `cd-qa.yml` to create `cd-stage.yml`. Update the workflow's name, trigger conditions, and any top-level environment variables to reflect the Stage environment.",
+            "dependencies": [],
+            "details": "Copy the existing `.github/workflows/cd-qa.yml` file to `.github/workflows/cd-stage.yml`. Modify the `name` field to 'CD - Stage Environment Deployment'. Adjust the `on` section to trigger on the appropriate branch (e.g., `stage` branch). Update any global `env` variables to set `ENVIRONMENT: stage` or similar identifiers.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 2,
+            "title": "Configure Stage Terraform Backend and Variables in `cd-stage.yml`",
+            "description": "Modify the `terraform init` and `terraform apply` steps within `cd-stage.yml` to correctly target the Stage environment's Terraform state backend and use Stage-specific variable files or secrets.",
+            "dependencies": [
+              "11.1"
+            ],
+            "details": "Locate the `terraform init` step in `cd-stage.yml` and update its `backend-config` parameters to point to the Azure Storage Account and container for the Stage environment's state. Ensure the `terraform apply` command references Stage-specific `tfvars` files (e.g., `-var-file=\"environments/stage/stage.tfvars\"`) or uses environment variables populated from Stage-specific GitHub secrets.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 3,
+            "title": "Integrate Stage Azure Credentials and Key Vault Secrets",
+            "description": "Update `cd-stage.yml` to utilize the dedicated Azure credentials for the Stage environment (via GitHub secrets) and retrieve secrets from the Stage Azure Key Vault.",
+            "dependencies": [
+              "11.1"
+            ],
+            "details": "Change the secrets used in the `azure/login` step within `cd-stage.yml` to use Stage-specific secrets (e.g., `${{ secrets.AZURE_CLIENT_ID_STAGE }}`). Modify the `azure/get-keyvault-secrets` step to specify the correct Azure Key Vault name for the Stage environment.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 4,
+            "title": "Configure GitHub Environment for Stage with Approval Gate",
+            "description": "Create or configure a GitHub Environment named 'Stage' in the repository settings and add a manual approval check to it, specifying the required users or teams for deployment approval.",
+            "dependencies": [],
+            "details": "Navigate to GitHub repository Settings -> Environments. Create a new environment named 'Stage' if it doesn't exist. Enable 'Required reviewers' and configure the specific users or teams (e.g., 'Release Managers', 'DevOps Team') who must approve deployments to Stage. You can also configure environment-specific secrets here.",
+            "status": "pending",
+            "testStrategy": ""
+          },
+          {
+            "id": 5,
+            "title": "Link `cd-stage.yml` to Stage Environment and Finalize `terraform apply`",
+            "description": "Modify `cd-stage.yml` to explicitly link the deployment job to the GitHub 'Stage' environment, thereby enforcing the configured approval gate. Ensure the `terraform apply` step correctly consumes the `stage_tfplan` artifact.",
+            "dependencies": [
+              "11.1",
+              "11.2",
+              "11.3",
+              "11.4"
+            ],
+            "details": "In `cd-stage.yml`, locate the deployment job (e.g., `deploy-stage`) and add the `environment: Stage` property to its definition. This links the job to the GitHub Environment configured in subtask 11.4, enforcing the approval gate. Verify that the `terraform apply` step correctly uses the `stage_tfplan` artifact generated by the CI workflow.",
+            "status": "pending",
+            "testStrategy": ""
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "Implement Comprehensive CD Workflow for Prod Environment with Approval Gate",
+        "description": "Develop the CD workflow for the Production environment (`cd-prod.yml`), mirroring the Stage workflow but with potentially stricter approval processes and monitoring integrations.",
+        "details": "Duplicate and adapt `cd-stage.yml` to create `cd-prod.yml`. Configure the workflow to target the Prod environment's Terraform state and variables. Ensure the workflow uses the correct Azure credentials for Prod. Integrate Azure Key Vault for Prod-specific secrets. Implement a manual approval gate: Configure a GitHub Environment for 'Prod' and add a stricter approval check to it (e.g., multiple approvers). Link the deployment job to this environment. Add a `terraform apply -auto-approve` step, using the retrieved plan artifact and Prod-specific variables.",
+        "testStrategy": "Trigger a full CI/CD run targeting the Prod environment. Verify the workflow pauses at the approval gate. Approve the deployment and confirm successful deployment to Azure.",
+        "priority": "high",
+        "dependencies": [
+          11
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Duplicate and Initialize cd-prod.yml with Prod-Specific Variables",
+            "description": "Create `.github/workflows/cd-prod.yml` by duplicating `.github/workflows/cd-stage.yml`. Update the `ENVIRONMENT` variable to `prod` and adjust other environment-specific variables such as Azure credentials, resource group, and Terraform state key to reflect the Production environment's settings.",
+            "dependencies": [],
+            "details": "Copy `.github/workflows/cd-stage.yml` to `.github/workflows/cd-prod.yml`. Modify the `env` section at the top of the new file. For example, change `ENVIRONMENT: 'stage'` to `ENVIRONMENT: 'prod'`, and update secrets references (e.g., `${{ secrets.AZURE_CLIENT_ID_PROD }}`) and other variables to point to the Production environment's configuration.",
+            "status": "pending",
+            "testStrategy": "Commit the new `cd-prod.yml`. Verify the workflow appears in the GitHub Actions UI."
+          },
+          {
+            "id": 2,
+            "title": "Configure Azure Key Vault Integration for Production Secrets",
+            "description": "Modify `cd-prod.yml` to integrate with the Production Azure Key Vault. Update the `keyvault` input in the `azure/get-keyvault-secrets` step to correctly retrieve secrets from the designated Prod Key Vault using the Prod credentials.",
+            "dependencies": [
+              "12.1"
+            ],
+            "details": "In `cd-prod.yml`, update the `keyvault` input for the `azure/get-keyvault-secrets` step (e.g., `keyvault: 'lotus360care-kv-prod'`). Verify that the preceding `azure/login` step uses the Production credentials, ensuring proper authentication for Key Vault access.",
+            "status": "pending",
+            "testStrategy": "Manually trigger the `cd-prod.yml` workflow (it will likely pause at the approval gate, but check logs for successful Key Vault secret retrieval)."
+          },
+          {
+            "id": 3,
+            "title": "Create and Configure GitHub 'Prod' Environment with Stricter Approval Gate",
+            "description": "In GitHub repository settings, create a new Environment named 'Prod'. Configure this environment with a stricter manual approval gate, requiring multiple approvers or specific teams to authorize deployments to Production.",
+            "dependencies": [],
+            "details": "Navigate to Settings -> Environments in the GitHub repository. Create a new environment named 'Prod'. Enable 'Required reviewers' and configure a stricter approval policy (e.g., multiple specific individuals or teams) to ensure robust control over Production deployments.",
+            "status": "pending",
+            "testStrategy": "Attempt to manually trigger a workflow that targets the 'Prod' environment (e.g., `cd-prod.yml` after 12.4 is done). Verify the workflow pauses at the approval gate."
+          },
+          {
+            "id": 4,
+            "title": "Integrate cd-prod.yml with the 'Prod' GitHub Environment for Approval",
+            "description": "Modify the deployment job in `cd-prod.yml` to explicitly target the newly created 'Prod' GitHub Environment. This will link the workflow's deployment to the approval gate configured in Subtask 12.3.",
+            "dependencies": [
+              "12.1",
+              "12.3"
+            ],
+            "details": "Locate the deployment job within `cd-prod.yml`. Update the `environment` property to `environment: Prod`. This ensures that the workflow's deployment to Production is governed by the approval checks defined on the 'Prod' GitHub Environment.",
+            "status": "pending",
+            "testStrategy": "Trigger the `cd-prod.yml` workflow. Verify that the workflow successfully reaches the deployment job and pauses, awaiting approval from the 'Prod' environment's configured approvers."
+          },
+          {
+            "id": 5,
+            "title": "Finalize terraform apply and Add Monitoring Integration Placeholder",
+            "description": "Review and confirm the `terraform apply -auto-approve` step in `cd-prod.yml` is correctly configured to use the retrieved `prod_tfplan` artifact and Prod-specific variables. Add a placeholder comment or a simple step to indicate where future monitoring and alerting system integrations would occur post-deployment.",
+            "dependencies": [
+              "12.1",
+              "12.2",
+              "12.4"
+            ],
+            "details": "Ensure the `run: terraform apply...` step correctly references the downloaded `prod_tfplan` artifact and that its `working-directory` is set to `environments/prod`. Add a comment like `# TODO: Integrate with monitoring and alerting systems post-deployment` or a simple `run: echo 'Placeholder for monitoring integration'` step at the end of the deployment job to mark the future integration point.",
+            "status": "pending",
+            "testStrategy": "After approving the workflow (from Subtask 12.4), allow it to complete. Verify the `terraform apply` step executes successfully in the logs, indicating a successful deployment to Production. Confirm the placeholder for monitoring is present in the workflow definition."
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "title": "Document Terraform Modules and Environment Configurations",
+        "description": "Create comprehensive documentation for all Terraform modules and environment-specific configurations, detailing their purpose, variables, and outputs.",
+        "details": "For each module (e.g., `resource_group`, `network`, `key_vault`), create a `README.md` file explaining its usage, required inputs, and provided outputs. Document the purpose and structure of each environment's configuration (`environments/dev`, `qa`, `stage`, `prod`). Provide examples of how to use the modules and deploy environments. Ensure variable descriptions are clear and concise.",
+        "testStrategy": "Review documentation for clarity, accuracy, and completeness. Have a peer review the documentation for ease of understanding.",
+        "priority": "medium",
+        "dependencies": [
+          8
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Standardize and Enhance Variable and Output Descriptions across all Terraform Modules",
+            "description": "Review all `variables.tf` and `outputs.tf` files within the `modules/` directory. For every `variable` and `output` block, ensure a clear, concise, and accurate `description` attribute is present. If descriptions are missing or unclear, add or refine them to provide comprehensive context for module users.",
+            "dependencies": [],
+            "details": "Iterate through all `modules/*/variables.tf` and `modules/*/outputs.tf` files. For each `variable` and `output` block, verify or add a `description` that explains its purpose, expected values, and impact. This ensures consistency and clarity for subsequent documentation steps.",
+            "status": "pending",
+            "testStrategy": "Manually review a representative sample of `variables.tf` and `outputs.tf` files from different modules to ensure consistency, clarity, and completeness of descriptions."
+          },
+          {
+            "id": 2,
+            "title": "Create README.md for Core Terraform Modules (resource_group, network)",
+            "description": "For the `resource_group` and `network` modules, create a `README.md` file within their respective directories (`modules/resource_group/README.md`, `modules/network/README.md`). Each `README.md` should detail the module's purpose, list its input variables (with descriptions, types, and defaults), and list its outputs (with descriptions).",
+            "dependencies": [
+              "13.1"
+            ],
+            "details": "Leverage the standardized variable and output descriptions from Subtask 1. Structure the `README.md` with clear sections such as 'Purpose', 'Usage', 'Inputs', and 'Outputs'. Provide examples of how to instantiate and configure the module.",
+            "status": "pending",
+            "testStrategy": "Review the generated `README.md` files for accuracy, completeness, and adherence to the specified structure. Ensure all variables and outputs are correctly listed with their descriptions and types."
+          },
+          {
+            "id": 3,
+            "title": "Create README.md for all Remaining Terraform Modules",
+            "description": "Extend the documentation effort to all other existing Terraform modules found in the `modules/` directory (e.g., `key_vault`, `storage_account`, `app_service`, etc.). For each, create a `README.md` file detailing its purpose, input variables, and outputs, following the pattern established in Subtask 2.",
+            "dependencies": [
+              "13.1"
+            ],
+            "details": "Identify all module directories under `modules/` (excluding `resource_group` and `network` which are covered in Subtask 2). For each identified module, create a `README.md` with 'Purpose', 'Usage', 'Inputs', and 'Outputs' sections, leveraging the refined variable/output descriptions from Subtask 1.",
+            "status": "pending",
+            "testStrategy": "Verify that a `README.md` exists for every module in `modules/`. Spot-check a few `README.md` files for accuracy and consistency with the module's `variables.tf` and `outputs.tf`."
+          },
+          {
+            "id": 4,
+            "title": "Document Environment Configurations (dev, qa, stage, prod)",
+            "description": "Create a `README.md` file within each environment directory (`environments/dev/README.md`, `environments/qa/README.md`, `environments/stage/README.md`, `environments/prod/README.md`). These documents should explain the purpose of the environment, its specific configurations, how it utilizes the shared modules, and any environment-specific variables defined.",
+            "dependencies": [],
+            "details": "For each environment, describe its role (e.g., 'Development environment for feature testing'), list key environment-specific variables from `variables.tf` (if any), and explain how it composes the infrastructure using the modules. Highlight any unique aspects or configurations for that specific environment.",
+            "status": "pending",
+            "testStrategy": "Review each environment's `README.md` to ensure it accurately reflects the configuration in `main.tf` and `variables.tf` for that environment. Check for clarity on environment purpose and specific differences."
+          },
+          {
+            "id": 5,
+            "title": "Add Cross-Module Usage Examples and Deployment Instructions",
+            "description": "Create a top-level `docs/terraform_usage.md` (or similar central documentation file) to include comprehensive examples of how to combine and use the documented Terraform modules, and provide step-by-step instructions on how to deploy environments.",
+            "dependencies": [
+              "13.2",
+              "13.3",
+              "13.4"
+            ],
+            "details": "Include a section demonstrating a common module composition (e.g., creating a resource group, network, and key vault together). Provide step-by-step instructions for initializing, planning, and applying Terraform configurations for a specific environment (e.g., `terraform -chdir=environments/dev init`, `terraform -chdir=environments/dev plan`, `terraform -chdir=environments/dev apply`). Detail any prerequisites or common troubleshooting steps.",
+            "status": "pending",
+            "testStrategy": "Review the examples for correctness and clarity. Attempt to follow the deployment instructions for a non-production environment (e.g., `dev`) to ensure they are accurate, complete, and easy to understand."
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "title": "Document GitHub Actions CI/CD Workflows",
+        "description": "Document the GitHub Actions CI/CD workflows, explaining their jobs, steps, triggers, and approval processes.",
+        "details": "Create a `README.md` in the `.github/workflows` directory. Describe the purpose of the CI workflow and each CD workflow. Explain the flow from CI to CD, artifact consumption, and secrets management. Detail the configuration of approval gates using GitHub Environments for Stage and Prod. Include instructions on how to trigger workflows and monitor runs.",
+        "testStrategy": "Review documentation for clarity and accuracy. Verify that the documented steps align with the actual workflow configurations.",
+        "priority": "medium",
+        "dependencies": [
+          12
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create README.md and Outline CI/CD Strategy",
+            "description": "Create the `README.md` file in the `.github/workflows` directory. Provide an introductory section that outlines the overall CI/CD strategy, explaining the distinct roles and purposes of the CI workflow and the environment-specific CD workflows.",
+            "dependencies": [],
+            "details": "Create `.github/workflows/README.md`. Add a high-level overview of the CI/CD process, distinguishing between continuous integration (validate, plan, artifact generation) and continuous deployment (environment-specific deployments).",
+            "status": "pending",
+            "testStrategy": "Verify `README.md` exists and contains a clear, concise overview of the CI/CD strategy."
+          },
+          {
+            "id": 2,
+            "title": "Document the CI Workflow",
+            "description": "Detail the CI workflow (e.g., `ci.yml`), explaining its triggers (`on:` block), jobs, and individual steps. Focus on the validation process, multi-environment plan generation, and how `tfplan` artifacts are generated and uploaded for consumption by CD workflows.",
+            "dependencies": [
+              "14.1"
+            ],
+            "details": "Analyze `.github/workflows/ci.yml`. Document its `on` section, the `Validate` and `Plan` jobs, and key steps like `hashicorp/setup-terraform`, `terraform init`, `terraform validate`, `terraform plan`, and `actions/upload-artifact`. Explain the purpose of each major step.",
+            "status": "pending",
+            "testStrategy": "Review the documentation for the CI workflow against the actual file to ensure accuracy and completeness of triggers, jobs, and steps."
+          },
+          {
+            "id": 3,
+            "title": "Document CD Workflows and Artifact Flow",
+            "description": "Describe the structure and purpose of each `cd-<env>.yml` workflow. Explain how these workflows are triggered, how they download and consume the published `tfplan` artifacts using `actions/download-artifact`, and the general flow of deployment to each environment (Dev, QA, Stage, Prod).",
+            "dependencies": [
+              "14.1",
+              "14.2"
+            ],
+            "details": "Analyze `cd-dev.yml`, `cd-qa.yml`, etc. Document their `on` triggers. Explain the `actions/download-artifact` step. Describe the deployment jobs for each environment, noting any common patterns or environment-specific differences in deployment steps (e.g., `azure/login`, `terraform apply`).",
+            "status": "pending",
+            "testStrategy": "Verify that the documented flow from CI to CD, including artifact consumption, accurately reflects the workflow configurations."
+          },
+          {
+            "id": 4,
+            "title": "Explain Secrets Management and Environment Configurations",
+            "description": "Document the strategy for managing secrets across the CI/CD workflows. Explain the use of GitHub Secrets (repository-level and environment-level) for environment-specific configurations and how these are consumed within the CD workflows. Provide guidance on how to add or modify secrets.",
+            "dependencies": [
+              "14.3"
+            ],
+            "details": "Identify where secrets are defined (repository vs. environment). Document the naming convention and purpose of secrets (e.g., `AZURE_CLIENT_ID_DEV`). Explain how `${{ secrets.SECRET_NAME }}` is used in CD workflows. Provide instructions on how to manage these secrets in GitHub settings.",
+            "status": "pending",
+            "testStrategy": "Review the documentation for clarity on secrets management and ensure it aligns with actual secret usage in the workflows."
+          },
+          {
+            "id": 5,
+            "title": "Detail Approval Gates, Manual Triggers, and Monitoring",
+            "description": "Document the configuration of approval gates for the Stage and Production environments using GitHub Environments, explaining the approval process. Include instructions on how to manually trigger workflows and how to monitor workflow runs, view logs, and troubleshoot common issues in the GitHub Actions UI.",
+            "dependencies": [
+              "14.3"
+            ],
+            "details": "Explain that approval gates for 'Stage' and 'Prod' are configured on GitHub Environments. Describe the approval flow. Provide step-by-step instructions on how to manually queue a workflow run using `workflow_dispatch`. Detail how to navigate to workflow runs, view job logs, and identify failed steps for troubleshooting.",
+            "status": "pending",
+            "testStrategy": "Verify that the documented steps for approvals, manual triggers, and monitoring are clear, accurate, and actionable for a user."
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "title": "Create Project README and Usage Guide",
+        "description": "Develop a high-level `README.md` for the entire project, serving as a central entry point for new developers and providing a quick start guide.",
+        "details": "Update the root `README.md` to include an overview of the project, its goals, and the technologies used. Provide instructions for setting up the local development environment (Terraform, Azure CLI). Explain the Git branching strategy and commit message conventions. Include links to module and workflow documentation. Outline the process for contributing new features or fixing bugs.",
+        "testStrategy": "Have a new team member (or simulate one) follow the `README.md` to set up their environment and understand the project. Gather feedback on clarity and completeness.",
+        "priority": "medium",
+        "dependencies": [
+          13,
+          14
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Establish README Structure and Project Overview",
+            "description": "Create or update the root `README.md` with a clear title, a high-level project overview, its primary goals, and a list of key technologies used.",
+            "dependencies": [],
+            "details": "Create or update the root `README.md` with a clear title (e.g., 'Lotus360Care Project'), a high-level project overview, its primary goals, and a list of key technologies used (e.g., Azure, Terraform, GitHub Actions, specific Azure services like Key Vault, Storage Accounts, etc.). Establish main sections: 'Project Overview', 'Local Development Setup', 'Git Workflow', 'Documentation', 'Contributing'.",
+            "status": "pending",
+            "testStrategy": "Verify the `README.md` exists at the project root, contains the specified sections, and accurately reflects the project's high-level purpose and technologies."
+          },
+          {
+            "id": 2,
+            "title": "Detail Local Development Environment Setup",
+            "description": "Add comprehensive instructions to `README.md` for setting up the local development environment, including Azure CLI and Terraform.",
+            "dependencies": [],
+            "details": "Add a detailed section to `README.md` explaining how to set up the local development environment. This should include instructions for installing and configuring Azure CLI, authenticating to Azure, and installing Terraform. Reference existing scripts like `scripts/init_backend.sh` for Terraform backend initialization and explain their usage.",
+            "status": "pending",
+            "testStrategy": "Simulate a new developer following the setup instructions. Verify that Azure CLI and Terraform can be successfully installed, configured, and used to initialize the Terraform backend without errors."
+          },
+          {
+            "id": 3,
+            "title": "Document Git Branching Strategy and Commit Conventions",
+            "description": "Add sections to `README.md` explaining the project's Git branching strategy and defining clear commit message conventions.",
+            "dependencies": [],
+            "details": "Based on the established branching strategy (from Task 1), add a section to `README.md` explaining the project's Git branching strategy (e.g., `main`, `dev`, feature branches, release branches) and associated workflows (e.g., PR requirements). Define clear commit message conventions (e.g., Conventional Commits or a simpler standard) to ensure consistency across the repository.",
+            "status": "pending",
+            "testStrategy": "Review the documented branching strategy and commit conventions for clarity, completeness, and alignment with project standards. Verify that the guidelines are easy to understand for new contributors."
+          },
+          {
+            "id": 4,
+            "title": "Integrate Module and Workflow Documentation Links",
+            "description": "Create a 'Documentation' section in `README.md` with links to Terraform modules and GitHub Actions workflow definitions.",
+            "dependencies": [],
+            "details": "Create a 'Documentation' section in `README.md`. Add clear links to the `modules/` directory for Terraform module documentation and the `.github/workflows/` directory for workflow definitions. Briefly explain the purpose and content of each linked location.",
+            "status": "pending",
+            "testStrategy": "Verify that all links in the 'Documentation' section are correct and lead to the intended directories or files. Confirm that the brief explanations accurately describe the content."
+          },
+          {
+            "id": 5,
+            "title": "Draft Project Contribution Guidelines",
+            "description": "Create a 'Contributing' section in `README.md` outlining the process for contributing to the project.",
+            "dependencies": [],
+            "details": "Develop a 'Contributing' section in `README.md`. This section should outline the process for contributing new features, fixing bugs, and submitting pull requests. Include guidelines on code style, testing expectations, and the PR review process.",
+            "status": "pending",
+            "testStrategy": "Have a new team member review the contribution guidelines for clarity and completeness. Verify that the steps are actionable and provide sufficient guidance for making a contribution."
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "title": "Conduct Knowledge Transfer Session",
+        "description": "Organize and conduct a knowledge transfer session for the team, covering the entire infrastructure setup, Terraform code, and GitHub Actions CI/CD workflows.",
+        "details": "Prepare a presentation covering the architecture, modules, environments, and CI/CD workflows. Demonstrate local Terraform operations and workflow execution in GitHub Actions. Address questions and provide hands-on guidance. Ensure all relevant team members are present and engaged.",
+        "testStrategy": "Assess team understanding through Q&A and follow-up discussions. Ensure team members can independently perform basic operations after the session.",
+        "priority": "low",
+        "dependencies": [
+          15
+        ],
+        "status": "pending",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Create Knowledge Transfer Presentation and Demo Script",
+            "description": "Develop a comprehensive presentation covering the overall Azure architecture, the Terraform project structure (modules, environments), backend state configuration, and the CI/CD workflow strategy from CI to multi-environment deployment. Also, prepare a step-by-step script for the live demonstrations.",
+            "dependencies": [],
+            "details": "The presentation should visually map out resource deployment. The Terraform section must explain how `environments/*.tf` files call the `modules/*` and how variables are handled. The CI/CD section should detail triggers, jobs, artifacts, and approval gates in GitHub Environments. The demo script should outline commands for a local `terraform plan` and how to trace a PR through the CI and CD workflows in GitHub Actions.",
+            "status": "pending",
+            "testStrategy": "Review the presentation and script with a peer to ensure clarity, accuracy, and completeness against the existing codebase in `environments`, `modules`, and `.github/workflows`."
+          },
+          {
+            "id": 2,
+            "title": "Schedule Session and Distribute Agenda",
+            "description": "Coordinate with all relevant team members to find a suitable time for the knowledge transfer session (estimated 90-120 minutes). Send a calendar invitation including a clear agenda, learning objectives, and links to any prerequisite reading, such as the project's main README.md.",
+            "dependencies": [],
+            "details": "Ensure all infrastructure and development team members who will interact with the Terraform code or CI/CD workflows are included in the invitation. The agenda should clearly outline the topics to be covered: Architecture Overview, Terraform Code Walkthrough, GitHub Actions CI/CD Demo, and Q&A.",
+            "status": "pending",
+            "testStrategy": "Confirm receipt and acceptance of the invitation from all key team members."
+          },
+          {
+            "id": 3,
+            "title": "Conduct Internal Dry Run and Refine Materials",
+            "description": "Perform a dry run of the full presentation and live demonstrations with at least one other team member to validate the flow, timing, and clarity of the content. Collect feedback and make necessary adjustments to the slides and demo script.",
+            "dependencies": [
+              "16.1"
+            ],
+            "details": "The dry run should simulate the actual session, including running the Terraform commands and navigating the GitHub Actions UI. This helps identify any potential technical issues, confusing explanations, or gaps in the material before the main session.",
+            "status": "pending",
+            "testStrategy": "Successfully complete the dry run within the allocated time. The feedback received should be addressed and incorporated into the final materials."
+          },
+          {
+            "id": 4,
+            "title": "Deliver Knowledge Transfer Session and Live Demonstrations",
+            "description": "Conduct the main knowledge transfer session for the team. Deliver the prepared presentation, and perform the live demonstrations of local Terraform operations (`init`, `plan`, `apply`) and a full CI/CD workflow execution from code commit to deployment.",
+            "dependencies": [
+              "16.2",
+              "16.3"
+            ],
+            "details": "Facilitate an interactive session, encouraging questions throughout. The local demo should be run against the 'dev' environment. The workflow demo should show a change being promoted through the CI workflow and then deployed via a CD workflow, highlighting the artifact passing and approval steps in GitHub.",
+            "status": "pending",
+            "testStrategy": "Assess team engagement and understanding through the questions asked during the session. Verify that both the local and workflow demonstrations are completed successfully."
+          },
+          {
+            "id": 5,
+            "title": "Publish Session Recording and Q&A Summary",
+            "description": "After the session, upload the meeting recording to a shared team location (e.g., Microsoft Stream, SharePoint). Compile a summary of the questions and answers discussed during the session and publish it to the project's wiki or as a new document in the repository.",
+            "dependencies": [
+              "16.4"
+            ],
+            "details": "The Q&A summary should be clearly organized and provide concise answers to the questions raised. This artifact will serve as a valuable reference for the team and for onboarding new members. Link the recording and the Q&A document in a team-wide communication channel.",
+            "status": "pending",
+            "testStrategy": "Confirm that the recording is accessible to all team members and that the Q&A summary accurately reflects the discussion."
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "created": "2025-09-29T13:36:42.989Z",
+      "updated": "2025-09-30T10:11:12.346Z",
+      "description": "Tasks for master context"
+    }
+  }
+}
